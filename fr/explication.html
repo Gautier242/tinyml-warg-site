@@ -1358,7 +1358,7 @@ Toujours avec une seule graine.</li>
 <li><b>OFA entraîne son super-réseau très longtemps</b> : 605 époques ImageNet en quatre phases, sur 32 GPU, environ 1 200 heures de GPU V100.</li>
 <li><b>Notre premier super-réseau TinyNAS n'en a eu que 5</b> (2 / 1 / 1 / 1). Compté en pas d'optimiseur, c'est environ 68 fois moins qu'OFA.</li>
 <li><b>Le nouveau run en a 60</b> (18 / 12 / 15 / 15), dans les proportions d'OFA divisées par 10, puis 20 époques d'affinage au lieu de 5.</li>
-<li><b>Il tourne sur le GPU local</b> (RTX 5090 du portable) depuis le 9 décembre à 18 h 08. Ses résultats viendront plus tard : ce chapitre sera complété.</li>
+<li><b>Il tourne sur Engaging</b> (un GPU L40S) depuis le 9 décembre à 18 h 44, heure de l'Est. Il avait commencé sur le GPU du portable à 18 h 08 ; on l'a déplacé parce qu'Engaging va plus vite (section 4). Ses résultats viendront plus tard : ce chapitre sera complété.</li>
 </ol>
 </div>
 
@@ -1390,7 +1390,14 @@ Toujours avec une seule graine.</li>
 <div class="lecture">
 <p>Le propriétaire a demandé « beaucoup plus » d'époques. On garde les <b>proportions d'OFA</b> (180 : 125 : 150 : 150) et on divise par 10 : 18 / 12,5 / 15 / 15. 12,5 est arrondi à 12. Total : 60 époques, soit 12 fois le run court. L'affinage passe de 5 à 20 époques : c'est un choix du projet, aucune source ne donne ce nombre. Avec Moon_7 évalué à chaque époque, on choisira la meilleure époque, comme d'habitude.</p>
 <p>Tout le reste est identique au run court : W_enc = 0,4, W_dpt = 0,625, graine 42, fitness sur Moon_6, même professeur. Une seule chose change : la durée. Si le résultat est meilleur, on saura que le super-réseau manquait d'entraînement.</p>
-<p><b>Où il tourne.</b> Le run devait partir sur Engaging, où la file d'attente était chargée. Le propriétaire a mis StarHab en basse priorité : le GPU local (RTX 5090 du portable) est donc libre, et le run y tourne depuis le 9 décembre à 18 h 08, dans <code>essais-distillation/tinynas-2w-long/</code>. Il pourra passer sur Engaging plus tard grâce aux points de reprise. La durée réelle d'une époque en local et les résultats ne sont <b>pas encore connus</b> : ils seront ajoutés ici.</p>
+<p><b>Où il tourne.</b> Le run a d'abord tourné sur le GPU du portable (RTX 5090), puis il a été déplacé sur Engaging. Voici ce qui s'est passé, dans l'ordre (heures de l'Est, 9 décembre) :</p>
+<ul class="serre">
+<li><b>18 h 08 : départ en local</b>, dans <code>essais-distillation/tinynas-2w-long/</code>. Mesuré : 500 lots en 7 min 26 s, soit 0,9 s par lot. Une époque du super-réseau compte 1 115 lots, donc environ 17 min d'entraînement par époque, avant même l'évaluation (calcul : 1 115 × 0,9 s).</li>
+<li><b>De 18 h 16 à 18 h 38 : run figé</b>. Mesuré : la mise en veille du portable l'a arrêté pendant 22 min.</li>
+<li><b>18 h 44 : nouveau départ sur Engaging</b>, sur un GPU L40S. Mesuré au démarrage : environ 100 lots par minute, soit environ 0,6 s par lot. Le run court, sur le même type de GPU, avait mesuré 578 s d'entraînement et 174 s d'évaluation sur Moon_7 et Moon_8 par époque (12,5 min), soit 0,52 s par lot. Engaging va donc 1,5 à 1,7 fois plus vite que le portable selon la mesure retenue (calcul : 0,9 ÷ 0,6 et 0,9 ÷ 0,52).</li>
+<li><b>Pourquoi tout recommencer.</b> Le run local a été arrêté au lot 900 sur 1 115 de l'époque 1. On ne l'a pas repris depuis son point de reprise : reprendre sur une autre machine n'avait jamais été testé. Le run est donc reparti de zéro sur Engaging ; on a perdu ces 900 lots, environ 13 min de calcul (calcul : 900 × 0,9 s).</li>
+</ul>
+<p>Les résultats du run long ne sont <b>pas encore connus</b> : ils seront ajoutés ici.</p>
 </div>
 
 <h3>5. Ce qu'il ne faut pas en conclure</h3>

@@ -1357,7 +1357,7 @@ Always with a single seed.</li>
 <li><b>OFA trains its supernetwork for a very long time</b>: 605 ImageNet epochs in four phases, on 32 GPUs, about 1 200 V100 GPU hours.</li>
 <li><b>Our first TinyNAS supernetwork had only 5</b> (2 / 1 / 1 / 1). Counted in optimizer steps, that is about 68 times fewer than OFA.</li>
 <li><b>The new run has 60</b> (18 / 12 / 15 / 15), in OFA's proportions divided by 10, then 20 fine-tuning epochs instead of 5.</li>
-<li><b>It runs on the local GPU</b> (the laptop's RTX 5090) since December 9 at 18:08. Its results will come later: this chapter will be completed.</li>
+<li><b>It runs on Engaging</b> (one L40S GPU) since 9 December at 18:44, Eastern time. It had started on the laptop GPU at 18:08; it was moved because Engaging is faster (section 4). Its results will come later: this chapter will be completed.</li>
 </ol>
 </div>
 
@@ -1389,7 +1389,14 @@ Always with a single seed.</li>
 <div class="lecture">
 <p>The owner asked for “many more” epochs. We keep <b>OFA's proportions</b> (180 : 125 : 150 : 150) and divide by 10: 18 / 12.5 / 15 / 15. 12.5 is rounded down to 12. Total: 60 epochs, 12 times the short run. Fine-tuning goes from 5 to 20 epochs: this is a project choice, no source gives this number. With Moon_7 evaluated at every epoch, we will pick the best epoch, as usual.</p>
 <p>Everything else is identical to the short run: W_enc = 0.4, W_dpt = 0.625, seed 42, fitness on Moon_6, same teacher. Only one thing changes: the length. If the result is better, we will know the supernetwork lacked training.</p>
-<p><b>Where it runs.</b> The run was meant to start on Engaging, where the queue was busy. The owner put StarHab at low priority, so the local GPU (the laptop's RTX 5090) is free, and the run has been running on it since December 9 at 18:08, in <code>distillation-trials/tinynas-2w-long/</code>. It can move to Engaging later thanks to the resume checkpoints. The real length of a local epoch and the results are <b>not known yet</b>: they will be added here.</p>
+<p><b>Where it runs.</b> The run first trained on the laptop GPU (RTX 5090), then it was moved to Engaging. Here is what happened, in order (Eastern time, 9 December):</p>
+<ul class="serre">
+<li><b>18:08: start on the laptop</b>, in <code>distillation-trials/tinynas-2w-long/</code>. Measured: 500 batches in 7 min 26 s, i.e. 0.9 s per batch. A supernetwork epoch has 1 115 batches, so about 17 min of training per epoch, before evaluation even starts (calculation: 1 115 × 0.9 s).</li>
+<li><b>From 18:16 to 18:38: run frozen</b>. Measured: the laptop going to sleep stopped it for 22 min.</li>
+<li><b>18:44: fresh start on Engaging</b>, on an L40S GPU. Measured at startup: about 100 batches per minute, i.e. about 0.6 s per batch. The short run, on the same GPU type, had measured 578 s of training and 174 s of evaluation on Moon_7 and Moon_8 per epoch (12.5 min), i.e. 0.52 s per batch. Engaging is therefore 1.5 to 1.7 times faster than the laptop, depending on which measurement is used (calculation: 0.9 ÷ 0.6 and 0.9 ÷ 0.52).</li>
+<li><b>Why start over.</b> The laptop run was stopped at batch 900 of 1 115 in epoch 1. It was not resumed from its checkpoint: resuming on a different machine had never been tested. So the run restarted from scratch on Engaging; those 900 batches were lost, about 13 min of compute (calculation: 900 × 0.9 s).</li>
+</ul>
+<p>The results of the long run are <b>not known yet</b>: they will be added here.</p>
 </div>
 
 <h3>5. What not to conclude</h3>
