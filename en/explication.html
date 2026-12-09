@@ -3284,9 +3284,9 @@ const get = cle => cle.split('.').reduce((o, k) => (o == null ? undefined : o[k]
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 function pct(d, k) {
-  if (k === 'a1' && d.a1 == null && d.pct1 != null) return nf(d.pct1, 1) + ' %';
+  if (k === 'a1' && d.a1 == null && d.pct1 != null) return nf(d.pct1, 1) + '%';
   if (d[k] == null) return null;
-  return nf(100 * d[k] / d.paires, 1) + ' %';
+  return nf(100 * d[k] / d.paires, 1) + '%';
 }
 function cellules(d) {
   if (!d) return null;
@@ -3309,7 +3309,7 @@ function tableau(id, lignes, colRegime = true) {
 /* ---------- Chiffres clés */
 (function () {
   const p = DATA.m8.prof, a = DATA.m8.m337_mem, b = DATA.m8.m1_mem;
-  const f = d => nf(100 * d.a3 / d.paires, 1) + ' %';
+  const f = d => nf(100 * d.a3 / d.paires, 1) + '%';
   document.getElementById('chiffres-cles').innerHTML = [
     [ni(DATA.res.prof_gpu.params / 1e6) + ' M', 'parameters of the WARG teacher'],
     ['3.37 M → 1 M', `students: ${nf(DATA.res.prof_gpu.params / ARCH.m337.params, 0)}× and ${nf(DATA.res.prof_gpu.params / ARCH.m1.params, 0)}× smaller`],
@@ -3361,10 +3361,10 @@ document.querySelector('#tab-tetes').insertAdjacentHTML('afterend', '<p class="n
   const m = DATA.m8, s = DATA.m7;
   const p3 = d => nf(100 * d.a3 / d.paires, 1);
   const items = [
-    `With the stored averages, both students stay within 0.7 to 1.4 points of the teacher on the share of pairs under 3 m (Moon_8): ${p3(m.m337_mem)} % and ${p3(m.m1_mem)} % against ${p3(m.prof)} %. The medians are close (${nf(m.m337_mem.med)} and ${nf(m.m1_mem.med)} m against ${nf(m.prof.med)} m). The means are 1.5 to 2.1 times higher, pulled up by a few very wrong pairs: ${m.m337_mem.p10} and ${m.m1_mem.p10} pairs beyond 10 m, against ${m.prof.p10} for the teacher (field <code>a_plus_10m</code>).`,
-    `The 1 M does slightly better than the 3.37 M on Moon_8 (${p3(m.m1_mem)} % against ${p3(m.m337_mem)} %). The gap is ${m.m1_mem.a3 - m.m337_mem.a3} pairs out of 1 346. Since the result depends on the stored BatchNorm statistics, it should not be presented as a solid ranking.`,
-    `Fine-tuning the 1 M with frozen BatchNorm + lighting is costly on Moon_8: ${p3(m.m1_aff)} % under 3 m against ${p3(m.m1_mem)} %, P95 ${nf(m.m1_aff.p95)} m against ${nf(m.m1_mem.p95)} m, ${m.m1_aff.p10} pairs beyond 10 m against ${m.m1_mem.p10}. It gains on lighting (Moon_7, 2× darker: ${nf(100 * DATA.rob.m1_aff.sauvegarde['gain0.5'].a3 / 400, 1)} % against ${nf(100 * DATA.rob.m1.sauvegarde['gain0.5'].a3 / 400, 1)} %) but loses accuracy: the published 1 M remains the reference model.`,
-    `The fine-tuned 3.37 M keeps almost the same share under 3 m on Moon_8 (${p3(m.m337_aff)} % against ${p3(m.m337_mem)} % before fine-tuning) but loses precision: ${nf(100 * m.m337_aff.a1 / m.m337_aff.paires, 1)} % ≤ 1 m against ${nf(100 * m.m337_mem.a1 / m.m337_mem.paires, 1)} %, mean ${nf(m.m337_aff.moy)} m against ${nf(m.m337_mem.moy)} m, P95 ${nf(m.m337_aff.p95)} m against ${nf(m.m337_mem.p95)} m, ${m.m337_aff.p10} pairs beyond 10 m against ${m.m337_mem.p10}. In exchange, it withstands lighting better (next section).`,
+    `With the stored averages, both students stay within 0.7 to 1.4 points of the teacher on the share of pairs under 3 m (Moon_8): ${p3(m.m337_mem)}% and ${p3(m.m1_mem)}% against ${p3(m.prof)}%. The medians are close (${nf(m.m337_mem.med)} and ${nf(m.m1_mem.med)} m against ${nf(m.prof.med)} m). The means are 1.5 to 2.1 times higher, pulled up by a few very wrong pairs: ${m.m337_mem.p10} and ${m.m1_mem.p10} pairs beyond 10 m, against ${m.prof.p10} for the teacher (field <code>a_plus_10m</code>).`,
+    `The 1 M does slightly better than the 3.37 M on Moon_8 (${p3(m.m1_mem)}% against ${p3(m.m337_mem)}%). The gap is ${m.m1_mem.a3 - m.m337_mem.a3} pairs out of 1 346. Since the result depends on the stored BatchNorm statistics, it should not be presented as a solid ranking.`,
+    `Fine-tuning the 1 M with frozen BatchNorm + lighting is costly on Moon_8: ${p3(m.m1_aff)}% under 3 m against ${p3(m.m1_mem)}%, P95 ${nf(m.m1_aff.p95)} m against ${nf(m.m1_mem.p95)} m, ${m.m1_aff.p10} pairs beyond 10 m against ${m.m1_mem.p10}. It gains on lighting (Moon_7, 2× darker: ${nf(100 * DATA.rob.m1_aff.sauvegarde['gain0.5'].a3 / 400, 1)}% against ${nf(100 * DATA.rob.m1.sauvegarde['gain0.5'].a3 / 400, 1)}%) but loses accuracy: the published 1 M remains the reference model.`,
+    `The fine-tuned 3.37 M keeps almost the same share under 3 m on Moon_8 (${p3(m.m337_aff)}% against ${p3(m.m337_mem)}% before fine-tuning) but loses precision: ${nf(100 * m.m337_aff.a1 / m.m337_aff.paires, 1)}% ≤ 1 m against ${nf(100 * m.m337_mem.a1 / m.m337_mem.paires, 1)}%, mean ${nf(m.m337_aff.moy)} m against ${nf(m.m337_mem.moy)} m, P95 ${nf(m.m337_aff.p95)} m against ${nf(m.m337_mem.p95)} m, ${m.m337_aff.p10} pairs beyond 10 m against ${m.m337_mem.p10}. In exchange, it withstands lighting better (next section).`,
   ];
   document.getElementById('lecture-resultats').innerHTML = items.map(t => `<li>${t}</li>`).join('');
 })();
@@ -3374,12 +3374,12 @@ document.querySelector('#tab-tetes').insertAdjacentHTML('afterend', '<p class="n
   const z = document.getElementById('resultat-affinage');
   const A = DATA.rob.m337_aff, B = DATA.rob.m337, P = DATA.rob.prof, m = DATA.m8;
   if (!A || !m.m337_aff) { z.innerHTML = '<li>Measurement in progress.</li>'; return; }
-  const p = d => nf(100 * d.a3 / d.paires, 1) + ' %';
+  const p = d => nf(100 * d.a3 / d.paires, 1) + '%';
   const s = A.sauvegarde, b = B.sauvegarde;
   z.innerHTML = [
     `Lighting (Moon_7, 400 pairs, % &lt; 3 m): at 2× darker, ${p(s['gain0.5'])} against ${p(b['gain0.5'])} before fine-tuning and ${p(P.sauvegarde['gain0.5'])} for the teacher; at 1.5× brighter, ${p(s['gain1.5'])} against ${p(b['gain1.5'])}; gamma 2, ${p(s['gamma2.0'])} against ${p(b['gamma2.0'])}. The collapse to 0 % is gone, but the model reaches neither the robustness of the teacher nor that of the original in the “image by image” regime (${p(B.par_image['gain0.5'])}).`,
     `Normal image: ${p(s.aucune)} on these 400 pairs (${p(b.aucune)} before fine-tuning). Strong blur also improves (${p(s.flou7)} against ${p(b.flou7)}), although the fine-tuning lighting contains none; the WARG augmentation, also active during fine-tuning, contains a blur (<span class="loc">augment.py:14-17</span>), an unverified cause. The central black square stays low (${p(s.masque25)}).`,
-    `Moon_8: ${p(m.m337_aff)} under 3 m against ${p(m.m337_mem)} before fine-tuning, but ${nf(100 * m.m337_aff.a1 / m.m337_aff.paires, 1)} % ≤ 1 m against ${nf(100 * m.m337_mem.a1 / m.m337_mem.paires, 1)} %, P95 ${nf(m.m337_aff.p95)} m against ${nf(m.m337_mem.p95)} m.`,
+    `Moon_8: ${p(m.m337_aff)} under 3 m against ${p(m.m337_mem)} before fine-tuning, but ${nf(100 * m.m337_aff.a1 / m.m337_aff.paires, 1)}% ≤ 1 m against ${nf(100 * m.m337_mem.a1 / m.m337_mem.paires, 1)}%, P95 ${nf(m.m337_aff.p95)} m against ${nf(m.m337_mem.p95)} m.`,
     `This model was trained with frozen statistics: the “image by image” regime no longer suits it (${p(A.par_image.aucune)} on the normal image, P95 ${nf(A.par_image.aucune.p95, 1)} m). It is used with its stored statistics, which can be folded into the convolutions.`,
   ].map(x => `<li>${x}</li>`).join('');
 })();
@@ -3573,13 +3573,13 @@ dessineBN();
   let s = '';
   [0, 25, 50, 75, 100].forEach(p => {
     s += `<line x1="${x0}" y1="${Y(p)}" x2="${x1}" y2="${Y(p)}" stroke="var(--grid)" stroke-width="${p === 100 ? 1 : .6}"/>`;
-    s += `<text x="${x0 - 8}" y="${Y(p) + 4}" font-size="11" text-anchor="end" fill="var(--muted)">${p} %</text>`;
+    s += `<text x="${x0 - 8}" y="${Y(p) + 4}" font-size="11" text-anchor="end" fill="var(--muted)">${p}%</text>`;
   });
   for (let e = 1; e <= 12; e++) s += `<text x="${X(e)}" y="${y0 + 18}" font-size="11" text-anchor="middle" fill="var(--muted)">${e}</text>`;
   s += `<text x="${(x0 + x1) / 2}" y="${y0 + 36}" font-size="11.5" text-anchor="middle" fill="var(--muted)">epoch</text>`;
   C.forEach(([nom, pts, best, coul], i) => {
     s += `<polyline fill="none" stroke="${coul}" stroke-width="2" points="${pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`;
-    pts.forEach(p => { s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${p[0] === best ? 5.5 : 3.5}" fill="${p[0] === best ? coul : 'var(--surface)'}" stroke="${coul}" stroke-width="1.8"><title>${nom}, epoch ${p[0]}: ${nf(p[1], 1)} % &lt; 3 m, P95 ${nf(p[2], 1)} m</title></circle>`; });
+    pts.forEach(p => { s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${p[0] === best ? 5.5 : 3.5}" fill="${p[0] === best ? coul : 'var(--surface)'}" stroke="${coul}" stroke-width="1.8"><title>${nom}, epoch ${p[0]}: ${nf(p[1], 1)}% &lt; 3 m, P95 ${nf(p[2], 1)} m</title></circle>`; });
     s += `<line x1="740" y1="${40 + i * 30}" x2="770" y2="${40 + i * 30}" stroke="${coul}" stroke-width="2.5"/><text x="780" y="${44 + i * 30}" font-size="12.5" fill="currentColor">${nom}</text>`;
   });
   svg.innerHTML = s;
@@ -3630,7 +3630,7 @@ function dessineMem(k) {
     [nf(M.flash_int8 / 1e6, 2) + ' MB', `int8 weights of the ${a.nom} (flash)`],
     [nf(M.couche_int8 / 1e6, 1) + ' MB', 'int8 working-memory peak'],
     [nf(M.couche_int8 / 320e3, 0) + '×', 'the SRAM of an STM32F746 (320 kB)'],
-    [nf(M.gmacs, 1) + ' GMACs', `of which DPT head ${nf(100 * M.gmacs_dpt / M.gmacs, 0)} %`],
+    [nf(M.gmacs, 1) + ' GMACs', `of which DPT head ${nf(100 * M.gmacs_dpt / M.gmacs, 0)}%`],
     [nf(M.travail_fp32 / 1e6, 0) + ' MB', 'FP32 working memory measured on GPU'],
   ].map(([v, t]) => `<div class="chiffre"><b>${v}</b><span>${t}</span></div>`).join('');
 }
@@ -3698,7 +3698,7 @@ const CONDS8 = [['aucune', 'Normal'], ['gain0.5', '2× darker'], ['gain1.5', '1.
   const corps = L.map(([nom, k]) => `<tr${k === 'prof' ? ' class="prof"' : ''}><td>${nom}</td>` + CONDS8.map(([c]) => {
     const d = DATA.r8[k] && DATA.r8[k][c];
     if (!d) return '<td class="na">not measured</td>';
-    const t = `median ${nf(d.med)} m, mean ${nf(d.moy)} m, P95 ${nf(d.p95)} m, under 1 m ${nf(100 * d.a1 / d.paires, 1)} %`;
+    const t = `median ${nf(d.med)} m, mean ${nf(d.moy)} m, P95 ${nf(d.p95)} m, under 1 m ${nf(100 * d.a1 / d.paires, 1)}%`;
     return `<td title="${t}">${nf(100 * d.a3 / d.paires, 1)}<span class="regime">&lt;1 m ${nf(100 * d.a1 / d.paires, 1)}</span></td>`;
   }).join('') + '</tr>').join('');
   document.getElementById('tab-trois-lum').innerHTML = `<table>${tete}<tbody>${corps}</tbody></table>`;
@@ -3743,7 +3743,7 @@ document.querySelector('#tab-echelles').insertAdjacentHTML('afterend', '<p class
   const tete = '<thead><tr><th>Grid</th><th>Candidates</th><th>Spacing</th><th>Median (m)</th><th>Mean (m)</th><th>P95 (m)</th><th>% &lt; 3 m</th><th>% ≤ 1 m</th></tr></thead>';
   const corps = Object.keys(G).sort((a, b) => a - b).map(n => {
     const d = G[n], k = +n;
-    return `<tr${k === 256 ? ' class="prof"' : ''}><td>${k} × ${k}${k === 256 ? '<span class="regime">test setting</span>' : ''}</td><td>${ni(k * k)}</td><td>${nf(100 / (k - 1), 2)} m</td><td>${nf(d.med)}</td><td>${nf(d.moy)}</td><td>${nf(d.p95)}</td><td>${nf(100 * d.a3 / d.paires, 1)} %</td><td>${nf(100 * d.a1 / d.paires, 1)} %</td></tr>`;
+    return `<tr${k === 256 ? ' class="prof"' : ''}><td>${k} × ${k}${k === 256 ? '<span class="regime">test setting</span>' : ''}</td><td>${ni(k * k)}</td><td>${nf(100 / (k - 1), 2)} m</td><td>${nf(d.med)}</td><td>${nf(d.moy)}</td><td>${nf(d.p95)}</td><td>${nf(100 * d.a3 / d.paires, 1)}%</td><td>${nf(100 * d.a1 / d.paires, 1)}%</td></tr>`;
   }).join('');
   document.getElementById('tab-grille').innerHTML = `<table>${tete}<tbody>${corps}</tbody></table>`;
   document.querySelector('#tab-grille').insertAdjacentHTML('afterend', '<p class="note">WARG teacher 305 M, 48 pairs of Moon_7, 1 024 px image: only the grid changes (<code>comparaison-mcu-warg/grilles.json</code>). Spacing = 100 m / (n − 1).</p>');
@@ -3851,5 +3851,5 @@ document.querySelector('#tab-echelles').insertAdjacentHTML('afterend', '<p class
 
 </script>
 
-<footer class="mention-stockage" style="margin:2em 1em 1em;font-size:.85em;opacity:.75"><p>No cookies or trackers; the chosen language is kept in the browser's local storage.</p></footer><script defer src="../assets/langue.js"></script></body>
+<script defer src="../assets/glossaire-en.js"></script><footer class="mention-stockage" style="margin:2em 1em 1em;font-size:.85em;opacity:.75"><p>No cookies or trackers; the chosen language is kept in the browser's local storage.</p></footer><script defer src="../assets/langue.js"></script></body>
 </html>
