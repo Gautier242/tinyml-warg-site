@@ -129,6 +129,8 @@ ul.serre { margin: 0 0 14px; padding-left: 22px; } ul.serre li { margin-bottom: 
     <li><a href="#bloc-inverse">2 sexies · Le bloc inversé, pourquoi</a></li>
     <li><a href="#pertes-schema">2 septies · Pertes, arrêt, schéma par étape</a></li>
     <li><a href="#macs-pic">2 octies · Lignes MAC et pic d'activation</a></li>
+    <li><a href="#epoques-ofa">2 nonies · Combien d'époques pour un super-réseau</a></li>
+    <li><a href="#canaux-dpt">2 decies · Plus de canaux pour la DPT ?</a></li>
     <li><a href="#reduction">3 · D'où vient la réduction</a></li>
     <li><a href="#fiche-337">4a · Fiche du 3,37 M</a></li>
     <li><a href="#fiche-1m">4b · Fiche du 1 M</a></li>
@@ -888,12 +890,12 @@ Toujours avec une seule graine.</li>
 <ul>
 <li>La tête DPT plus large compte plus que l'encodeur pour la précision. C'est plausible, mais pas mesuré : il faudrait un TinyNAS à deux boutons (un W pour l'encodeur, un autre pour la DPT).</li>
 <li>Le gagnant hérite moins de poids entraînés. Ses noyaux 7×7 et son expansion ×4 n'existent pas dans le 3,37 M. Au départ, leur bord et leurs canaux en plus valent zéro. Le fait main, lui, hérite de tout.</li>
-<li>Le super-réseau n'a eu que 5 époques pour ses 4 phases. OFA en utilise beaucoup plus (nombre non revérifié dans l'article).</li>
+<li>Le super-réseau n'a eu que 5 époques pour ses 4 phases. OFA en utilise beaucoup plus : 605 époques ImageNet (voir <a href="#epoques-ofa">2 nonies</a>).</li>
 <li>La fitness est mesurée sur 200 paires d'une seule scène (Moon_6). Le classement des candidats pourrait être différent sur Moon_7.</li>
 <li>Une seule graine : une partie de l'écart peut venir du hasard.</li>
 </ul>
 
-<p><b>Ce que tu peux dire à l'oral (vrai et défendable).</b> « Nous avons d'abord conçu l'architecture à la main. Nous avons repris les briques de MCUNet et rétréci un élève de 3,37 M par trois réglages : les canaux de l'encodeur, des jetons et de la tête DPT. Ensuite, nous avons appliqué TinyNAS, la méthode du cours, au même budget de 1 M de paramètres. Il trouve un réseau de même taille qui calcule 29 % de moins, avec une médiane d'erreur équivalente. Mais 5 % de ses localisations dépassent 37 m d'erreur en validation et 49 m en test, contre 0,5 m et 1,4 m pour le fait main. Une différence mesurée l'explique peut-être : avec un seul multiplicateur de largeur, TinyNAS ne peut pas donner plus de canaux à la tête DPT qu'à l'encodeur. Le fait main, si. Nous n'avons qu'une graine et un super-réseau entraîné peu longtemps, donc nous ne concluons pas que TinyNAS est moins bon en général. »</p>
+<p><b>Ce que tu peux dire à l'oral (vrai et défendable).</b> « Nous avons d'abord conçu l'architecture à la main. Nous avons repris les briques de MCUNet et rétréci un élève de 3,37 M par trois réglages : les canaux de l'encodeur, des jetons et de la tête DPT. Ensuite, nous avons appliqué TinyNAS, la méthode du cours, au même budget de 1 M de paramètres. Il trouve un réseau de même taille qui calcule 29 % de moins, avec une médiane d'erreur équivalente. Mais 5 % de ses localisations dépassent 37 m d'erreur en validation et 49 m en test, contre 0,5 m et 1,4 m pour le fait main. Une différence mesurée l'explique peut-être : avec un seul multiplicateur de largeur, TinyNAS ne peut pas donner plus de canaux à la tête DPT qu'à l'encodeur. Le fait main, si. (Depuis, un TinyNAS à deux boutons a levé cette limite et donné 40 canaux à la DPT, comme le fait main : la queue d'erreurs est restée, voir <a href="#tinynas-2w">TinyNAS à deux boutons</a> et <a href="#canaux-dpt">2 decies</a>.) Nous n'avons qu'une graine et un super-réseau entraîné peu longtemps, donc nous ne concluons pas que TinyNAS est moins bon en général. »</p>
 <!-- TINYNAS-REPONSES-PM:FIN -->
 <div class="alerte lecture">
 <p><b>Réponse directe.</b> L'étape 2 a tourné jusqu'au bout sur Engaging (un GPU L40S). Elle a trouvé un sous-réseau de <b>1 002 514 paramètres</b> qui calcule <b>37,85 GMAC</b>, contre 53,62 GMAC pour le 1 M fait main : <b>29,4 % de calcul en moins</b>. Mais il est <b>moins précis</b> que le 1 M fait main (le « témoin ») sur les deux scènes. À sa meilleure époque (4), il a une médiane comparable (0,233 m contre 0,223 m sur Moon_7), mais une <b>queue d'échecs grossiers</b> : P95 de 36,9 m sur Moon_7 et 49,0 m sur Moon_8, contre 0,52 m et 1,44 m pour le témoin.</p>
@@ -1346,6 +1348,132 @@ Toujours avec une seule graine.</li>
 <p class="note">Écrit le 9 décembre 2026 par <code>historique/ajout_macs_pic_9dec.py</code>, qui relit les JSON ci-dessus à chaque exécution. Code relu le même jour : <code>profiler_mcu.py</code>, <code>macs_professeur.py</code>, <code>make_poster_table_print.py</code>. Titres des slides vérifiés dans les PDF. Aucun calcul lancé.</p>
 </section>
 <!-- MACS-PIC:FIN -->
+<!-- EPOQUES-CANAUX:DEBUT -->
+<section id="epoques-ofa">
+  <p class="eyebrow">2 nonies · 9 décembre 2026</p>
+  <h2>Combien d'époques pour un super-réseau OFA/TinyNAS ?</h2>
+<div class="verdict lecture">
+<p><b>En quatre phrases.</b></p>
+<ol class="serre">
+<li><b>OFA entraîne son super-réseau très longtemps</b> : 605 époques ImageNet en quatre phases, sur 32 GPU, environ 1 200 heures de GPU V100.</li>
+<li><b>Notre premier super-réseau TinyNAS n'en a eu que 5</b> (2 / 1 / 1 / 1). Compté en pas d'optimiseur, c'est environ 68 fois moins qu'OFA.</li>
+<li><b>Le nouveau run en a 60</b> (18 / 12 / 15 / 15), dans les proportions d'OFA divisées par 10, puis 20 époques d'affinage au lieu de 5.</li>
+<li><b>Il tourne sur le GPU local</b> (RTX 5090 du portable) depuis le 9 décembre à 18 h 08. Ses résultats viendront plus tard : ce chapitre sera complété.</li>
+</ol>
+</div>
+
+<h3>1. Époque, lot, pas : trois mots à ne pas confondre</h3>
+<div class="lecture">
+<p>Une <b>époque</b>, c'est un passage complet sur toutes les données d'entraînement. Un <b>lot</b> (<i>batch</i>), c'est le petit groupe d'exemples qu'on traite d'un coup. Un <b>pas d'optimiseur</b>, c'est une mise à jour des poids, faite après chaque lot. Donc pas par époque = nombre d'exemples ÷ taille du lot.</p>
+<p>Le nombre d'époques ne suffit pas pour comparer deux entraînements. Une époque d'ImageNet, c'est 1 281 167 images ; une des nôtres, c'est 8 919 paires d'images. On compare donc plutôt les <b>pas</b>. Ce n'est pas parfait non plus : OFA fait des pas sur des lots de 2 048 images, nous sur des lots de 8 paires. Un de leurs pas voit beaucoup plus d'exemples qu'un des nôtres.</p>
+</div>
+
+<h3>2. Ce que fait OFA, phase par phase</h3>
+<div class="lecture">
+<p>OFA (<i>Once-for-All</i>, Cai et al., ICLR 2020) est la méthode d'où vient le super-réseau de TinyNAS. Le cours la présente : on entraîne un seul grand réseau qui contient tous les candidats, et les candidats partagent ses poids (<span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 41">Lec08-Neural-Architecture-Search-II, p. 41</span> (Lec08, slide « Once-for-All Network »)). Pour que les petits candidats restent bons, OFA rétrécit le réseau <b>progressivement</b> (<i>progressive shrinking</i>) : d'abord le réseau complet, puis on autorise des noyaux plus petits, puis moins de blocs, puis moins de canaux d'expansion (<span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 47">Lec08-Neural-Architecture-Search-II, p. 47</span> (Lec08, slide « Once-for-All Network · progressive shrinking »)).</p>
+<p>Les slides montrent l'ordre des phases, mais <b>pas leur durée</b>. Les durées viennent de l'article et du code officiel :</p>
+</div>
+<div class="defile tableau"><table><thead><tr><th class="g">Phase</th><th>OFA, article (époques ImageNet)</th><th>Nous, run long</th><th>Nous, run court</th></tr></thead><tbody>
+<tr><td class="g">1. réseau complet</td><td>180</td><td>18</td><td>2</td></tr><tr><td class="g">2. noyau élastique (7, 5, 3)</td><td>125</td><td>12</td><td>1</td></tr><tr><td class="g">3. nombre de blocs élastique</td><td>150</td><td>15</td><td>1</td></tr><tr><td class="g">4. expansion élastique (6, 4, 3)</td><td>150</td><td>15</td><td>1</td></tr><tr style="font-weight:700"><td class="g">Total du super-réseau</td><td>605</td><td>60</td><td>5</td></tr>
+<tr><td class="g">Affinage du gagnant, seul</td><td>—</td><td>20</td><td>5</td></tr>
+</tbody></table></div>
+<div class="lecture">
+<p>Dans l'article, « 25 + 125 » veut dire 25 époques où l'on n'autorise qu'une partie des choix, puis 125 avec tous. Le code officiel (<code>train_ofa_net.py</code>) utilise des valeurs proches : 120 époques pour le noyau, puis 25 + 120 pour chacune des deux phases suivantes. Chez nous, la résolution est fixe (1 024 px), donc il n'y a pas de phase « résolution élastique ».</p>
+<p><b>MCUNet</b>, dont TinyNAS est la recherche, donne une autre règle dans son annexe E : entraîner d'abord le plus grand sous-réseau pendant 150 époques ImageNet, puis le super-réseau pendant « deux fois plus d'époques ». Cela fait 300 époques (notre calcul, × 2).</p>
+</div>
+
+<h3>3. Comparaison en pas d'optimiseur</h3>
+<div class="defile tableau"><table><thead><tr><th class="g">Entraînement du super-réseau</th><th>Époques</th><th>Pas par époque</th><th>Pas au total</th><th>OFA ÷ ce run</th><th class="g">Source</th></tr></thead><tbody><tr><td class="g">OFA, article</td><td>605</td><td>≈ 625 (lot 2 048)</td><td>≈ 378 125</td><td>1</td><td class="g">littérature</td></tr><tr><td class="g">OFA, code officiel (3 phases élastiques)</td><td>410</td><td>≈ 625</td><td>≈ 256 250</td><td>—</td><td class="g">littérature</td></tr><tr><td class="g">MCUNet (annexe E)</td><td>150 + 300</td><td>non relevé</td><td>—</td><td>—</td><td class="g">littérature + notre calcul (× 2)</td></tr><tr><td class="g">Nous, run court (2 / 1 / 1 / 1)</td><td>5</td><td>1 115 (lot 8)</td><td>5 575</td><td>68</td><td class="g">calculé depuis protocole.json</td></tr><tr><td class="g">Nous, run long (18 / 12 / 15 / 15)</td><td>60</td><td>1 115 (lot 8)</td><td>66 900</td><td>5,7</td><td class="g">calculé depuis protocole.json</td></tr></tbody></table></div>
+<p class="note">Nos pas : ⌈paires d'entraînement ÷ lot⌉ par époque, comme <code>pas_par_epoque</code> de <code>tinynas_ofa.py</code>. Le super-réseau s'entraîne sans la scène retenue pour la fitness (8 919 paires, 1 115 pas). L'affinage la réintègre (10 020 paires, 1 253 pas par époque) : 25 060 pas d'affinage pour le run long, 6 265 pour le run court. Pas d'OFA : 1 281 167 ÷ 2 048, arrondi vers le bas. <i>Correction :</i> le §46 de la passation comptait ≈ 1 250 pas par époque (6,3 k pour le run court, 60 fois moins qu'OFA) ; recalculé sur les fichiers des runs, c'est 1 115 pas, 5 575 au total, 68 fois moins.</p>
+
+<h3>4. La décision : 18 / 12 / 15 / 15 époques, puis 20 d'affinage</h3>
+<div class="lecture">
+<p>Le propriétaire a demandé « beaucoup plus » d'époques. On garde les <b>proportions d'OFA</b> (180 : 125 : 150 : 150) et on divise par 10 : 18 / 12,5 / 15 / 15. 12,5 est arrondi à 12. Total : 60 époques, soit 12 fois le run court. L'affinage passe de 5 à 20 époques : c'est un choix du projet, aucune source ne donne ce nombre. Avec Moon_7 évalué à chaque époque, on choisira la meilleure époque, comme d'habitude.</p>
+<p>Tout le reste est identique au run court : W_enc = 0,4, W_dpt = 0,625, graine 42, fitness sur Moon_6, même professeur. Une seule chose change : la durée. Si le résultat est meilleur, on saura que le super-réseau manquait d'entraînement.</p>
+<p><b>Où il tourne.</b> Le run devait partir sur Engaging, où la file d'attente était chargée. Le propriétaire a mis StarHab en basse priorité : le GPU local (RTX 5090 du portable) est donc libre, et le run y tourne depuis le 9 décembre à 18 h 08, dans <code>essais-distillation/tinynas-2w-long/</code>. Il pourra passer sur Engaging plus tard grâce aux points de reprise. La durée réelle d'une époque en local et les résultats ne sont <b>pas encore connus</b> : ils seront ajoutés ici.</p>
+</div>
+
+<h3>5. Ce qu'il ne faut pas en conclure</h3>
+<div class="lecture">
+<ul class="serre">
+<li>Même le run long reste environ 6 fois plus court qu'OFA en pas, et nos lots sont beaucoup plus petits.</li>
+<li>Plus d'époques n'est pas une garantie : sans résultat, on ne sait pas si le manque d'entraînement explique la queue d'erreurs de TinyNAS.</li>
+<li>Une seule graine : un écart entre les deux runs pourra venir en partie du hasard.</li>
+</ul>
+</div>
+
+<h3>6. D'où vient chaque choix</h3>
+<div class="defile tableau"><table><thead><tr><th>Choix</th><th class="g">Origine</th></tr></thead><tbody>
+<tr><td>Super-réseau à poids partagés</td><td class="g">cours : <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 41">Lec08-Neural-Architecture-Search-II, p. 41</span> (Lec08, slide « Once-for-All Network ») ; <span class="ref-cours" title="Lec10-MCUNet, p. 48">Lec10-MCUNet, p. 48</span> (Lec10, slide « TinyNAS … 2. Resource-constrained model specialization »)</td></tr>
+<tr><td>Ordre des phases : complet, noyau, nombre de blocs, expansion</td><td class="g">cours : <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 47">Lec08-Neural-Architecture-Search-II, p. 47</span> (Lec08, slide « Once-for-All Network · progressive shrinking »)</td></tr>
+<tr><td>Un entraînement court donne un classement moins fiable</td><td class="g">cours : <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 16">Lec08-Neural-Architecture-Search-II, p. 16</span> (Lec08, slide « Efficiently Search on Target Task &amp; Hardware ») (« fewer epochs training » parmi les tâches approchées, jugées sous-optimales)</td></tr>
+<tr><td>Durée de chaque phase (180 : 125 : 150 : 150)</td><td class="g">autre littérature : article OFA (§4 et annexe) ; rien trouvé dans les slides</td></tr>
+<tr><td>« Deux fois plus d'époques » pour le super-réseau</td><td class="g">autre littérature : MCUNet, annexe E ; rien trouvé dans les slides</td></tr>
+<tr><td>Diviser par 10 (18 / 12 / 15 / 15)</td><td class="g">choix du projet (demande « beaucoup plus », temps de calcul)</td></tr>
+<tr><td>20 époques d'affinage</td><td class="g">choix du projet ; rien trouvé</td></tr>
+<tr><td>Nombres de pas</td><td class="g">calcul, depuis les <code>protocole.json</code> des deux runs</td></tr>
+</tbody></table></div>
+<p class="note">Écrit le 9 décembre 2026 par <code>historique/ajout_epoques_canaux_9dec.py</code>. Chiffres d'OFA et de MCUNet relevés dans les articles et le code officiel (§46 de la passation) ; titres des slides vérifiés dans les PDF. Aucun calcul lancé pour ce chapitre.</p>
+</section>
+<section id="canaux-dpt">
+  <p class="eyebrow">2 decies · 9 décembre 2026</p>
+  <h2>Plus de canaux pour la DPT ?</h2>
+<div class="verdict lecture">
+<p><b>En quatre phrases.</b></p>
+<ol class="serre">
+<li><b>Le bouton existe déjà.</b> Depuis le TinyNAS à deux boutons, <code>W_dpt</code> règle la tête DPT séparément de l'encodeur. Avec 40 canaux de DPT, comme le fait main, la queue d'erreurs est restée (P95 Moon_7 de 26,64 m contre 0,52 m).</li>
+<li><b>La DPT de WARG telle quelle (64 canaux) ne tient pas dans le budget</b>, pour deux raisons calculées : elle a à elle seule 1 340 256 paramètres, plus que le budget entier (1 005 150), et son pic de mémoire est de 512 Mio, au-dessus des 320 Mio permis.</li>
+<li><b>Quatre options</b> : garder le budget et laisser TinyNAS choisir (A, en cours), relever le budget (B), découper la DPT en morceaux (C), baisser la résolution (D).</li>
+<li><b>Recommandation</b> : attendre le run long (A) ; ensuite B, si tu acceptes un budget plus grand. La décision t'appartient.</li>
+</ol>
+</div>
+
+<h3>1. Ce qui existe déjà : deux boutons</h3>
+<div class="lecture">
+<p>Le premier TinyNAS n'avait qu'un multiplicateur de largeur W pour tout le réseau. La DPT recevait donc 64 × W canaux, autant réduits que l'encodeur. On a ensuite séparé deux boutons (voir <a href="#tinynas-2w">TinyNAS à deux boutons</a>) : <code>W_enc</code> pour la CNN et les jetons, <code>W_dpt</code> pour la DPT (64 × W_dpt canaux). L'étape 1 a choisi W_enc = 0,4 et W_dpt = 0,625, soit 40 canaux de DPT. Avec un seul bouton W = 0,4, la DPT n'aurait eu que 24 canaux.</p>
+<p>Résultat mesuré : à l'époque retenue, P95 de 26,64 m sur Moon_7 et 32,96 m sur Moon_8, contre 0,52 m et 1,44 m pour le 1 M fait main. Avec la même largeur de DPT, l'écart reste. Le nombre de canaux de la DPT ne l'explique donc pas seul. Le run long (<a href="#epoques-ofa">2 nonies</a>) utilise ce même espace à deux boutons.</p>
+</div>
+
+<h3>2. Pourquoi 64 canaux ne tiennent pas : les chiffres</h3>
+<div class="lecture">
+<p>Le <b>budget</b> est celui du 1 M fait main, mesuré par le même modèle de coût : 1 005 150 paramètres et un pic de mémoire de 335 544 320 octets (320 Mio, en FP32 comme dans le tableau de <a href="#tinynas-2w">TinyNAS à deux boutons</a> ; à ne pas confondre avec les Mo int8 du <a href="#macs-pic">2 octies</a>).</p>
+<p>Le tableau donne, pour chaque W_dpt, le <b>plus petit réseau possible</b> de l'espace (W_enc = 0,4, noyaux 3×3, expansion ×3, un bloc par unité). S'il ne tient pas, aucun réseau de cette famille ne tient.</p>
+</div>
+<div class="defile tableau"><table><thead><tr><th>W_dpt</th><th>Canaux de DPT</th><th>Paramètres de la DPT</th><th>Paramètres du plus petit réseau</th><th>Pic FP32 (Mio)</th><th>Tient dans le budget ?</th></tr></thead><tbody><tr><td>0,500</td><td>32</td><td>371 632</td><td>694 490</td><td>256</td><td>oui</td></tr><tr><td>0,625</td><td>40</td><td>557 820</td><td>880 806</td><td>320</td><td>oui</td></tr><tr><td>0,750</td><td>48</td><td>781 320</td><td>1 104 434</td><td>384</td><td>non</td></tr><tr style="font-weight:700"><td>1,000</td><td>64</td><td>1 340 256</td><td>1 663 626</td><td>512</td><td>non</td></tr></tbody></table></div>
+<p class="note"><b>Calculé</b> (pas mesuré sur un modèle entraîné) par <code>tinynas_espace.cout</code>, le modèle de coût de TinyNAS, à 1 024 px. Il retrouve exactement les 3 371 858 paramètres et le pic de 512 Mio mesurés sur le 3,37 M (<code>mcu.json</code>). Dans le 3,37 M, la même DPT de 64 canaux a 1 557 088 paramètres : plus qu'ici, car elle reçoit 1 024 canaux de jetons au lieu de 408.</p>
+<div class="lecture">
+<p><b>Deux limites, pas une.</b></p>
+<ul class="serre">
+<li><b>Les paramètres.</b> La DPT à 64 canaux a 1 340 256 paramètres, 1,33 fois le budget du réseau entier. Il ne resterait rien pour l'encodeur.</li>
+<li><b>Le pic de mémoire.</b> Il est dans la dernière convolution de la DPT, <code>dpt.head_1.output_conv2.2</code>, à pleine résolution. Son entrée et sa sortie ont chacune h × 1 024 × 1 024 valeurs (h = canaux de DPT), à 4 octets en FP32 : pic = 8 × h × 1 024² octets. Il ne dépend donc que de h et de la résolution. À h = 40, il vaut exactement le budget : c'est normal, le budget <i>est</i> le pic du 1 M fait main, qui a une DPT de 40. Dès 48 canaux (W_dpt = 0,75), on dépasse.</li>
+</ul>
+</div>
+
+<h3>3. Les options</h3>
+<div class="lecture">
+<ol>
+<li><b>A · Garder le budget, laisser TinyNAS choisir W_dpt.</b> C'est ce qui tourne (run long). Avantage : on compare à budget égal avec le fait main. Limite : la DPT reste à 40 canaux au plus.</li>
+<li><b>B · Relever le budget, DPT de WARG figée.</b> On garde la DPT à 64 canaux, et TinyNAS ne cherche que l'encodeur. Il faut un budget plus grand. Le profileur range déjà le 3,37 M (DPT 64) dans la cible « Linux embarqué 512 Mo (Pi Zero 2) » : un tel budget est réaliste pour cette carte, pas pour un microcontrôleur. Limite : on ne compare plus à taille égale avec le 1 M.</li>
+<li><b>C · Inférence par morceaux dans la DPT (MCUNetV2).</b> Au lieu de calculer toute l'image d'un coup, on calcule les couches à haute résolution morceau par morceau (<i>patch-based inference</i>), ce qui baisse le pic de mémoire. MCUNetV2 le fait sur les premières couches d'un CNN ; chez nous, le pic est à la fin de la DPT, donc l'adaptation reste à étudier (<span class="ref-cours" title="Lec10-MCUNet, p. 51">Lec10-MCUNet, p. 51</span> (Lec10, slide « MCUNetV2: Patch-based Inference »)). Cela pourrait rouvrir W_dpt de 0,75 à 1 côté mémoire, mais <b>pas côté paramètres</b>. C'est aussi du code nouveau, et le gain sur notre DPT n'est pas mesuré.</li>
+<li><b>D · Baisser la résolution.</b> Le pic baisse avec le carré de la résolution (calculé, plus petit réseau, W_enc = 0,4) :
+<ul class="serre"><li>À 768 px, DPT 64 : pic 288 Mio (sous 320 Mio), mais 1 663 626 paramètres pour le plus petit réseau : toujours au-dessus de 1 005 150.</li><li>À 512 px, DPT 64 : pic 128 Mio (sous 320 Mio), mais 1 663 626 paramètres pour le plus petit réseau : toujours au-dessus de 1 005 150.</li></ul>
+La résolution est le second bouton de TinyNAS dans le cours (<span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39</span> (Lec10, slide « TinyNAS: Two-Stage NAS for Tiny Memory Constraints »)). Mais elle ne règle pas les paramètres, et des cartes plus grossières peuvent coûter en précision.</li>
+</ol>
+<p><b>Recommandation.</b> Attendre le résultat du run long (A). S'il ne ferme pas l'écart, passer à B si tu acceptes un budget relevé : c'est la seule option qui donne 64 canaux à la DPT sans code nouveau. C et D ne règlent que la mémoire, pas les paramètres. Le choix du budget est le tien.</p>
+</div>
+
+<h3>4. D'où vient chaque choix</h3>
+<div class="defile tableau"><table><thead><tr><th>Choix</th><th class="g">Origine</th></tr></thead><tbody>
+<tr><td>Budget = paramètres et pic du 1 M fait main</td><td class="g">projet (comparaison à taille égale) ; règle de mémoire du cours : <span class="ref-cours" title="Lec10-MCUNet, p. 22">Lec10-MCUNet, p. 22</span> (Lec10, slide « Running CNNs on Microcontrollers »)</td></tr>
+<tr><td>Un second bouton W_dpt</td><td class="g">choix du projet : le cours n'a qu'un multiplicateur de largeur</td></tr>
+<tr><td>Paramètres et pic à 32-64 canaux</td><td class="g">calcul : <code>tinynas_espace.cout</code>, vérifié sur le 3,37 M mesuré</td></tr>
+<tr><td>Option C, inférence par morceaux</td><td class="g">cours : <span class="ref-cours" title="Lec10-MCUNet, p. 51">Lec10-MCUNet, p. 51</span> (Lec10, slide « MCUNetV2: Patch-based Inference »)</td></tr>
+<tr><td>Option D, la résolution comme bouton</td><td class="g">cours : <span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39</span> (Lec10, slide « TinyNAS: Two-Stage NAS for Tiny Memory Constraints »)</td></tr>
+<tr><td>Recommandation A puis B</td><td class="g">projet ; rien trouvé qui tranche</td></tr>
+</tbody></table></div>
+<p class="note">Écrit le 9 décembre 2026 par <code>historique/ajout_epoques_canaux_9dec.py</code>. Chiffres de précision relus dans les bilans des runs (<code>affinage/bilan.json</code>, <code>protocole.json</code>). Aucun calcul GPU.</p>
+</section>
+<!-- EPOQUES-CANAUX:FIN -->
 
 <section id="reduction">
   <p class="eyebrow">3 · Taille</p>

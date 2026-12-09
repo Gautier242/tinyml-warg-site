@@ -128,6 +128,8 @@ ul.serre { margin: 0 0 14px; padding-left: 22px; } ul.serre li { margin-bottom: 
     <li><a href="#bloc-inverse">2f · The inverted block, why</a></li>
     <li><a href="#pertes-schema">2g · Losses, stopping, diagram by stage</a></li>
     <li><a href="#macs-pic">2h · MAC and activation-peak rows</a></li>
+    <li><a href="#epoques-ofa">2i · How many epochs for a supernetwork</a></li>
+    <li><a href="#canaux-dpt">2j · More channels for the DPT?</a></li>
     <li><a href="#reduction">3 · Where the reduction comes from</a></li>
     <li><a href="#fiche-337">4a · Model card of the 3.37 M</a></li>
     <li><a href="#fiche-1m">4b · Model card of the 1 M</a></li>
@@ -887,12 +889,12 @@ Always with a single seed.</li>
 <ul>
 <li>The wider DPT head matters more than the encoder for accuracy. This is plausible, but not measured: it would take a two-knob TinyNAS (one W for the encoder, another for the DPT).</li>
 <li>The winner inherits fewer trained weights. Its 7×7 kernels and its ×4 expansion do not exist in the 3.37 M. At the start, their border and their extra channels are zero. The hand-designed model inherits everything.</li>
-<li>The supernetwork had only 5 epochs for its 4 phases. OFA uses many more (number not re-checked in the paper).</li>
+<li>The supernetwork had only 5 epochs for its 4 phases. OFA uses many more: 605 ImageNet epochs (see <a href="#epoques-ofa">2i</a>).</li>
 <li>The fitness is measured on 200 pairs of a single scene (Moon_6). The ranking of the candidates could be different on Moon_7.</li>
 <li>A single seed: part of the gap may come from chance.</li>
 </ul>
 
-<p><b>What you can say in the oral presentation (true and defensible).</b> “We first designed the architecture by hand. We reused the building blocks of MCUNet and shrank a 3.37 M student with three settings: the channels of the encoder, of the tokens and of the DPT head. Then we applied TinyNAS, the lecture's method, with the same budget of 1 M parameters. It finds a network of the same size that computes 29% less, with an equivalent median error. But 5% of its localizations exceed 37 m of error in validation and 49 m in test, against 0.5 m and 1.4 m for the hand-designed model. One measured difference may explain it: with a single width multiplier, TinyNAS cannot give more channels to the DPT head than to the encoder. The hand-designed model can. We have only one seed and a supernetwork trained briefly, so we do not conclude that TinyNAS is worse in general.”</p>
+<p><b>What you can say in the oral presentation (true and defensible).</b> “We first designed the architecture by hand. We reused the building blocks of MCUNet and shrank a 3.37 M student with three settings: the channels of the encoder, of the tokens and of the DPT head. Then we applied TinyNAS, the lecture's method, with the same budget of 1 M parameters. It finds a network of the same size that computes 29% less, with an equivalent median error. But 5% of its localizations exceed 37 m of error in validation and 49 m in test, against 0.5 m and 1.4 m for the hand-designed model. One measured difference may explain it: with a single width multiplier, TinyNAS cannot give more channels to the DPT head than to the encoder. The hand-designed model can. (Since then, a two-knob TinyNAS removed this limit and gave the DPT 40 channels, like the hand-designed model: the error tail stayed, see <a href="#tinynas-2w">two-knob TinyNAS</a> and <a href="#canaux-dpt">2j</a>.) We have only one seed and a supernetwork trained briefly, so we do not conclude that TinyNAS is worse in general.”</p>
 
 <div class="alerte lecture">
 <p><b>Direct answer.</b> Step 2 ran to completion on Engaging (one L40S GPU). It found a subnetwork of <b>1 002 514 parameters</b> that computes <b>37.85 GMAC</b>, against 53.62 GMAC for the hand-designed 1 M: <b>29.4% less compute</b>. But it is <b>less accurate</b> than the hand-designed 1 M (the “control”) on both scenes. At its best epoch (4), it has a comparable median (0.233 m against 0.223 m on Moon_7), but a <b>tail of gross failures</b>: P95 of 36.9 m on Moon_7 and 49.0 m on Moon_8, against 0.52 m and 1.44 m for the control.</p>
@@ -1343,6 +1345,132 @@ Always with a single seed.</li>
 <tr><td>The values themselves</td><td class="g">measurement (students) and computation (teacher), read from the JSON files</td></tr>
 </tbody></table></div>
 <p class="note">Written on December 9, 2026 by <code>history/add_macs_peak_9dec.py</code>, which rereads the JSON files above at each run. Code reread the same day: <code>profiler_mcu.py</code>, <code>macs_teacher.py</code>, <code>make_poster_table_print.py</code>. Slide titles checked in the PDFs. No computation launched.</p>
+</section>
+
+
+<section id="epoques-ofa">
+  <p class="eyebrow">2i · December 9, 2026</p>
+  <h2>How many epochs for an OFA/TinyNAS supernetwork?</h2>
+<div class="verdict lecture">
+<p><b>In four sentences.</b></p>
+<ol class="serre">
+<li><b>OFA trains its supernetwork for a very long time</b>: 605 ImageNet epochs in four phases, on 32 GPUs, about 1 200 V100 GPU hours.</li>
+<li><b>Our first TinyNAS supernetwork had only 5</b> (2 / 1 / 1 / 1). Counted in optimizer steps, that is about 68 times fewer than OFA.</li>
+<li><b>The new run has 60</b> (18 / 12 / 15 / 15), in OFA's proportions divided by 10, then 20 fine-tuning epochs instead of 5.</li>
+<li><b>It runs on the local GPU</b> (the laptop's RTX 5090) since December 9 at 18:08. Its results will come later: this chapter will be completed.</li>
+</ol>
+</div>
+
+<h3>1. Epoch, batch, step: three words not to confuse</h3>
+<div class="lecture">
+<p>An <b>epoch</b> is one complete pass over all the training data. A <b>batch</b> (<i>mini-batch</i>) is the small group of examples processed at once. An <b>optimizer step</b> is one update of the weights, made after each batch. So steps per epoch = number of examples ÷ batch size.</p>
+<p>The number of epochs is not enough to compare two trainings. One ImageNet epoch is 1 281 167 images; one of ours is 8 919 image pairs. So we compare <b>steps</b> instead. That is not perfect either: OFA takes steps on batches of 2 048 images, we take them on batches of 8 pairs. One of their steps sees many more examples than one of ours.</p>
+</div>
+
+<h3>2. What OFA does, phase by phase</h3>
+<div class="lecture">
+<p>OFA (<i>Once-for-All</i>, Cai et al., ICLR 2020) is the method the TinyNAS supernetwork comes from. The lecture presents it: you train a single large network that contains all the candidates, and the candidates share its weights (<span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 41">Lec08-Neural-Architecture-Search-II, p. 41</span> (Lec08, slide “Once-for-All Network”)). To keep the small candidates good, OFA shrinks the network <b>progressively</b> (<i>progressive shrinking</i>): first the full network, then smaller kernels are allowed, then fewer blocks, then fewer expansion channels (<span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 47">Lec08-Neural-Architecture-Search-II, p. 47</span> (Lec08, slide “Once-for-All Network · progressive shrinking”)).</p>
+<p>The slides show the order of the phases, but <b>not their length</b>. The lengths come from the paper and the official code:</p>
+</div>
+<div class="defile tableau"><table><thead><tr><th class="g">Phase</th><th>OFA, paper (ImageNet epochs)</th><th>Us, long run</th><th>Us, short run</th></tr></thead><tbody>
+<tr><td class="g">1. full network</td><td>180</td><td>18</td><td>2</td></tr><tr><td class="g">2. elastic kernel (7, 5, 3)</td><td>125</td><td>12</td><td>1</td></tr><tr><td class="g">3. elastic number of blocks</td><td>150</td><td>15</td><td>1</td></tr><tr><td class="g">4. elastic expansion (6, 4, 3)</td><td>150</td><td>15</td><td>1</td></tr><tr style="font-weight:700"><td class="g">Supernetwork total</td><td>605</td><td>60</td><td>5</td></tr>
+<tr><td class="g">Fine-tuning of the winner, alone</td><td>—</td><td>20</td><td>5</td></tr>
+</tbody></table></div>
+<div class="lecture">
+<p>In the paper, “25 + 125” means 25 epochs where only part of the choices are allowed, then 125 with all of them. The official code (<code>train_ofa_net.py</code>) uses similar values: 120 epochs for the kernel, then 25 + 120 for each of the next two phases. In our case the resolution is fixed (1 024 px), so there is no “elastic resolution” phase.</p>
+<p><b>MCUNet</b>, whose search is TinyNAS, gives another rule in its appendix E: first train the largest subnetwork for 150 ImageNet epochs, then the supernetwork for “twice the training epochs”. That makes 300 epochs (our calculation, × 2).</p>
+</div>
+
+<h3>3. Comparison in optimizer steps</h3>
+<div class="defile tableau"><table><thead><tr><th class="g">Supernetwork training</th><th>Epochs</th><th>Steps per epoch</th><th>Total steps</th><th>OFA ÷ this run</th><th class="g">Source</th></tr></thead><tbody><tr><td class="g">OFA, paper</td><td>605</td><td>≈ 625 (batch 2 048)</td><td>≈ 378 125</td><td>1</td><td class="g">literature</td></tr><tr><td class="g">OFA, official code (3 elastic phases)</td><td>410</td><td>≈ 625</td><td>≈ 256 250</td><td>—</td><td class="g">literature</td></tr><tr><td class="g">MCUNet (appendix E)</td><td>150 + 300</td><td>not recorded</td><td>—</td><td>—</td><td class="g">literature + our calculation (× 2)</td></tr><tr><td class="g">Us, short run (2 / 1 / 1 / 1)</td><td>5</td><td>1 115 (batch 8)</td><td>5 575</td><td>68</td><td class="g">computed from protocole.json</td></tr><tr><td class="g">Us, long run (18 / 12 / 15 / 15)</td><td>60</td><td>1 115 (batch 8)</td><td>66 900</td><td>5.7</td><td class="g">computed from protocole.json</td></tr></tbody></table></div>
+<p class="note">Our steps: ⌈training pairs ÷ batch⌉ per epoch, like <code>steps_per_epoch</code> in <code>tinynas_ofa.py</code>. The supernetwork trains without the scene held out for the fitness (8 919 pairs, 1 115 steps). Fine-tuning puts it back (10 020 pairs, 1 253 steps per epoch): 25 060 fine-tuning steps for the long run, 6 265 for the short run. OFA steps: 1 281 167 ÷ 2 048, rounded down. <i>Correction:</i> §46 of the handover counted ≈ 1 250 steps per epoch (6.3 k for the short run, 60 times fewer than OFA); recomputed from the run files, it is 1 115 steps, 5 575 in total, 68 times fewer.</p>
+
+<h3>4. The decision: 18 / 12 / 15 / 15 epochs, then 20 of fine-tuning</h3>
+<div class="lecture">
+<p>The owner asked for “many more” epochs. We keep <b>OFA's proportions</b> (180 : 125 : 150 : 150) and divide by 10: 18 / 12.5 / 15 / 15. 12.5 is rounded down to 12. Total: 60 epochs, 12 times the short run. Fine-tuning goes from 5 to 20 epochs: this is a project choice, no source gives this number. With Moon_7 evaluated at every epoch, we will pick the best epoch, as usual.</p>
+<p>Everything else is identical to the short run: W_enc = 0.4, W_dpt = 0.625, seed 42, fitness on Moon_6, same teacher. Only one thing changes: the length. If the result is better, we will know the supernetwork lacked training.</p>
+<p><b>Where it runs.</b> The run was meant to start on Engaging, where the queue was busy. The owner put StarHab at low priority, so the local GPU (the laptop's RTX 5090) is free, and the run has been running on it since December 9 at 18:08, in <code>distillation-trials/tinynas-2w-long/</code>. It can move to Engaging later thanks to the resume checkpoints. The real length of a local epoch and the results are <b>not known yet</b>: they will be added here.</p>
+</div>
+
+<h3>5. What not to conclude</h3>
+<div class="lecture">
+<ul class="serre">
+<li>Even the long run stays about 6 times shorter than OFA in steps, and our batches are much smaller.</li>
+<li>More epochs are not a guarantee: without a result, we do not know whether the lack of training explains the TinyNAS error tail.</li>
+<li>A single seed: part of a gap between the two runs may come from chance.</li>
+</ul>
+</div>
+
+<h3>6. Where each choice comes from</h3>
+<div class="defile tableau"><table><thead><tr><th>Choice</th><th class="g">Origin</th></tr></thead><tbody>
+<tr><td>Weight-sharing supernetwork</td><td class="g">course: <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 41">Lec08-Neural-Architecture-Search-II, p. 41</span> (Lec08, slide “Once-for-All Network”); <span class="ref-cours" title="Lec10-MCUNet, p. 48">Lec10-MCUNet, p. 48</span> (Lec10, slide “TinyNAS … 2. Resource-constrained model specialization”)</td></tr>
+<tr><td>Order of the phases: full, kernel, number of blocks, expansion</td><td class="g">course: <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 47">Lec08-Neural-Architecture-Search-II, p. 47</span> (Lec08, slide “Once-for-All Network · progressive shrinking”)</td></tr>
+<tr><td>A short training gives a less reliable ranking</td><td class="g">course: <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 16">Lec08-Neural-Architecture-Search-II, p. 16</span> (Lec08, slide “Efficiently Search on Target Task &amp; Hardware”) (“fewer epochs training” among the proxy tasks, judged sub-optimal)</td></tr>
+<tr><td>Length of each phase (180 : 125 : 150 : 150)</td><td class="g">other literature: OFA paper (§4 and appendix); nothing found in the slides</td></tr>
+<tr><td>“Twice the training epochs” for the supernetwork</td><td class="g">other literature: MCUNet, appendix E; nothing found in the slides</td></tr>
+<tr><td>Dividing by 10 (18 / 12 / 15 / 15)</td><td class="g">project choice (request for “many more”, compute time)</td></tr>
+<tr><td>20 fine-tuning epochs</td><td class="g">project choice; nothing found</td></tr>
+<tr><td>Step counts</td><td class="g">calculation, from the <code>protocol.json</code> of both runs</td></tr>
+</tbody></table></div>
+<p class="note">Written on December 9, 2026 by <code>history/add_epochs_channels_9dec.py</code>. OFA and MCUNet figures taken from the papers and the official code (§46 of the handover); slide titles checked in the PDFs. No computation launched for this chapter.</p>
+</section>
+<section id="canaux-dpt">
+  <p class="eyebrow">2j · December 9, 2026</p>
+  <h2>More channels for the DPT?</h2>
+<div class="verdict lecture">
+<p><b>In four sentences.</b></p>
+<ol class="serre">
+<li><b>The knob already exists.</b> Since the two-knob TinyNAS, <code>W_dpt</code> sets the DPT head separately from the encoder. With 40 DPT channels, like the hand-designed model, the error tail stayed (Moon_7 P95 of 26.64 m against 0.52 m).</li>
+<li><b>The WARG DPT as is (64 channels) does not fit in the budget</b>, for two computed reasons: on its own it has 1 340 256 parameters, more than the whole budget (1 005 150), and its memory peak is 512 MiB, above the 320 MiB allowed.</li>
+<li><b>Four options</b>: keep the budget and let TinyNAS choose (A, running), raise the budget (B), split the DPT into patches (C), lower the resolution (D).</li>
+<li><b>Recommendation</b>: wait for the long run (A); then B, if you accept a larger budget. The decision is yours.</li>
+</ol>
+</div>
+
+<h3>1. What already exists: two knobs</h3>
+<div class="lecture">
+<p>The first TinyNAS had a single width multiplier W for the whole network. The DPT therefore got 64 × W channels, shrunk as much as the encoder. We then separated two knobs (see <a href="#tinynas-2w">two-knob TinyNAS</a>): <code>W_enc</code> for the CNN and the tokens, <code>W_dpt</code> for the DPT (64 × W_dpt channels). Step 1 chose W_enc = 0.4 and W_dpt = 0.625, i.e. 40 DPT channels. With a single knob W = 0.4, the DPT would have had only 24 channels.</p>
+<p>Measured result: at the selected epoch, P95 of 26.64 m on Moon_7 and 32.96 m on Moon_8, against 0.52 m and 1.44 m for the hand-designed 1 M. With the same DPT width, the gap remains. So the number of DPT channels does not explain it alone. The long run (<a href="#epoques-ofa">2i</a>) uses this same two-knob space.</p>
+</div>
+
+<h3>2. Why 64 channels do not fit: the numbers</h3>
+<div class="lecture">
+<p>The <b>budget</b> is that of the hand-designed 1 M, measured by the same cost model: 1 005 150 parameters and a memory peak of 335 544 320 bytes (320 MiB, in FP32 as in the table of <a href="#tinynas-2w">two-knob TinyNAS</a>; not to be confused with the int8 MB of <a href="#macs-pic">2h</a>).</p>
+<p>For each W_dpt, the table gives the <b>smallest possible network</b> of the space (W_enc = 0.4, 3×3 kernels, ×3 expansion, one block per unit). If it does not fit, no network of this family fits.</p>
+</div>
+<div class="defile tableau"><table><thead><tr><th>W_dpt</th><th>DPT channels</th><th>DPT parameters</th><th>Parameters of the smallest network</th><th>FP32 peak (MiB)</th><th>Fits in the budget?</th></tr></thead><tbody><tr><td>0.500</td><td>32</td><td>371 632</td><td>694 490</td><td>256</td><td>yes</td></tr><tr><td>0.625</td><td>40</td><td>557 820</td><td>880 806</td><td>320</td><td>yes</td></tr><tr><td>0.750</td><td>48</td><td>781 320</td><td>1 104 434</td><td>384</td><td>no</td></tr><tr style="font-weight:700"><td>1.000</td><td>64</td><td>1 340 256</td><td>1 663 626</td><td>512</td><td>no</td></tr></tbody></table></div>
+<p class="note"><b>Computed</b> (not measured on a trained model) by <code>tinynas_space.cost</code>, the TinyNAS cost model, at 1 024 px. It gives back exactly the 3 371 858 parameters and the 512 MiB peak measured on the 3.37 M (<code>mcu.json</code>). In the 3.37 M, the same 64-channel DPT has 1 557 088 parameters: more than here, because it receives 1 024 token channels instead of 408.</p>
+<div class="lecture">
+<p><b>Two limits, not one.</b></p>
+<ul class="serre">
+<li><b>The parameters.</b> The 64-channel DPT has 1 340 256 parameters, 1.33 times the budget of the whole network. Nothing would be left for the encoder.</li>
+<li><b>The memory peak.</b> It is in the last convolution of the DPT, <code>dpt.head_1.output_conv2.2</code>, at full resolution. Its input and its output each have h × 1 024 × 1 024 values (h = DPT channels), at 4 bytes in FP32: peak = 8 × h × 1 024² bytes. So it depends only on h and on the resolution. At h = 40, it is exactly the budget: that is expected, the budget <i>is</i> the peak of the hand-designed 1 M, which has a 40-channel DPT. From 48 channels (W_dpt = 0.75), it goes over.</li>
+</ul>
+</div>
+
+<h3>3. The options</h3>
+<div class="lecture">
+<ol>
+<li><b>A · Keep the budget, let TinyNAS choose W_dpt.</b> This is what is running (long run). Advantage: we compare with the hand-designed model at equal budget. Limit: the DPT stays at 40 channels at most.</li>
+<li><b>B · Raise the budget, WARG DPT frozen.</b> We keep the DPT at 64 channels, and TinyNAS searches only the encoder. A larger budget is needed. The profiler already places the 3.37 M (DPT 64) in the target “Embedded Linux 512 MB (Pi Zero 2)”: such a budget is realistic for that board, not for a microcontroller. Limit: we no longer compare at equal size with the 1 M.</li>
+<li><b>C · Patch-based inference in the DPT (MCUNetV2).</b> Instead of computing the whole image at once, the high-resolution layers are computed patch by patch (<i>patch-based inference</i>), which lowers the memory peak. MCUNetV2 does it on the first layers of a CNN; in our case the peak is at the end of the DPT, so the adaptation still has to be studied (<span class="ref-cours" title="Lec10-MCUNet, p. 51">Lec10-MCUNet, p. 51</span> (Lec10, slide “MCUNetV2: Patch-based Inference”)). It could reopen W_dpt from 0.75 to 1 on the memory side, but <b>not on the parameter side</b>. It is also new code, and the gain on our DPT is not measured.</li>
+<li><b>D · Lower the resolution.</b> The peak falls with the square of the resolution (computed, smallest network, W_enc = 0.4):
+<ul class="serre"><li>At 768 px, DPT 64: peak 288 MiB (under 320 MiB), but 1 663 626 parameters for the smallest network: still above 1 005 150.</li><li>At 512 px, DPT 64: peak 128 MiB (under 320 MiB), but 1 663 626 parameters for the smallest network: still above 1 005 150.</li></ul>
+The resolution is the second TinyNAS knob in the lecture (<span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints”)). But it does not fix the parameters, and coarser maps may cost accuracy.</li>
+</ol>
+<p><b>Recommendation.</b> Wait for the result of the long run (A). If it does not close the gap, move to B if you accept a raised budget: it is the only option that gives the DPT 64 channels without new code. C and D only fix the memory, not the parameters. The choice of budget is yours.</p>
+</div>
+
+<h3>4. Where each choice comes from</h3>
+<div class="defile tableau"><table><thead><tr><th>Choice</th><th class="g">Origin</th></tr></thead><tbody>
+<tr><td>Budget = parameters and peak of the hand-designed 1 M</td><td class="g">project (comparison at equal size); memory rule from the course: <span class="ref-cours" title="Lec10-MCUNet, p. 22">Lec10-MCUNet, p. 22</span> (Lec10, slide “Running CNNs on Microcontrollers”)</td></tr>
+<tr><td>A second knob W_dpt</td><td class="g">project choice: the course has a single width multiplier</td></tr>
+<tr><td>Parameters and peak at 32-64 channels</td><td class="g">calculation: <code>tinynas_space.cost</code>, checked against the measured 3.37 M</td></tr>
+<tr><td>Option C, patch-based inference</td><td class="g">course: <span class="ref-cours" title="Lec10-MCUNet, p. 51">Lec10-MCUNet, p. 51</span> (Lec10, slide “MCUNetV2: Patch-based Inference”)</td></tr>
+<tr><td>Option D, resolution as a knob</td><td class="g">course: <span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints”)</td></tr>
+<tr><td>Recommendation A then B</td><td class="g">project; nothing found that settles it</td></tr>
+</tbody></table></div>
+<p class="note">Written on December 9, 2026 by <code>history/add_epochs_channels_9dec.py</code>. Accuracy figures reread from the run summaries (<code>finetune/summary.json</code>, <code>protocol.json</code>). No GPU computation.</p>
 </section>
 
 
