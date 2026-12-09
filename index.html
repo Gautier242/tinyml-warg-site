@@ -1,44 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyMoon</title>
 <link rel="icon" href="data:,">
-<title>TinyMoon: a smaller WARG</title>
-<style>
-body { margin: 0; background: #f4f5f7; color: #17202c; font: 17px/1.55 "Iowan Old Style", Charter, Georgia, serif; }
-main { max-width: 42em; margin: 0 auto; padding: 1.5em 1.2em 2em; }
-h1 { font: 600 1.7em/1.2 "Avenir Next", "Segoe UI", system-ui, sans-serif; margin: .2em 0 .6em; }
-nav.langue { text-align: right; margin: .4em 1em; }
-button { font: inherit; background: none; border: 1px solid #c9d0db; border-radius: 4px; padding: .1em .6em; cursor: pointer; color: #2453c2; }
-section { background: #fff; border: 1px solid #d6dce5; border-radius: 8px; padding: .4em 1.3em 1em; margin-bottom: 1.2em; }
-a { color: #2453c2; }
-footer { margin: 0 auto 1em; max-width: 42em; padding: 0 1.2em; font-size: .85em; opacity: .75; }
-</style>
+<script>try { if (localStorage.getItem('langue') === 'en') location.replace('en/explication.html'); } catch (e) {}</script>
+<meta http-equiv="refresh" content="0; url=fr/explication.html">
 </head>
-<body>
-<nav class="langue"><button type="button" data-choisir="fr" lang="fr">FR</button> <button type="button" data-choisir="en" lang="en">EN</button></nav>
-<main>
-<section data-langue="fr" lang="fr">
-<h1>TinyMoon : un WARG plus petit</h1>
-<p>Projet du cours MIT 6.5940 (TinyML). WARG localise un rover lunaire en comparant ce que voit sa caméra à une vue du dessus de la zone. Le modèle publié s'appuie sur un encodeur de 303 millions de paramètres. Nous l'avons remplacé, par distillation, par de petits réseaux convolutifs (3,37 M, 1 M et 758 k paramètres), puis avons essayé TinyNAS, la quantification et l'élagage, en mesurant la taille, la latence et la mémoire.</p>
-<ul>
-<li><a href="fr/explication.html">L'explication pas à pas</a> : chaque choix, chaque chiffre et sa source.</li>
-<li><a href="fr/comparateur.html">Le comparateur des modèles</a> : précision, taille, latence et mémoire côte à côte.</li>
-</ul>
-<p>La version anglaise est en cours de traduction : <a href="en/explication.html">explanation</a>, <a href="en/comparateur.html">model comparator</a>.</p>
-</section>
-<section data-langue="en" lang="en">
-<h1>TinyMoon: a smaller WARG</h1>
-<p>MIT 6.5940 (TinyML) course project. WARG localizes a lunar rover by comparing what its camera sees with a top-down view of the area. The published model relies on a 303-million-parameter encoder. We replaced it, by distillation, with small convolutional networks (3.37 M, 1 M and 758 k parameters), then tried TinyNAS, quantization and pruning, measuring size, latency and memory.</p>
-<ul>
-<li><a href="en/explication.html">The step-by-step explanation</a>: every choice, every number and its source. Some parts are still being translated.</li>
-<li><a href="en/comparateur.html">The model comparator</a>: accuracy, size, latency and memory side by side.</li>
-</ul>
-<p>The French version is complete: <a href="fr/explication.html" lang="fr">explication</a>, <a href="fr/comparateur.html" lang="fr">comparateur</a>.</p>
-</section>
-</main>
-<footer><p data-langue="fr" lang="fr">Pas de cookie ni de traceur ; la langue choisie est gardée dans le stockage local du navigateur.</p><p data-langue="en" lang="en">No cookies or trackers; the chosen language is kept in the browser's local storage.</p></footer>
-<script defer src="assets/langue.js"></script>
-</body>
+<body><p><a href="fr/explication.html">Explication</a> · <a href="en/explication.html" lang="en">Explanation</a></p></body>
 </html>

@@ -114,7 +114,7 @@ ul.serre { margin: 0 0 14px; padding-left: 22px; } ul.serre li { margin-bottom: 
 </style>
 </head>
 <body>
-<nav class="langue" style="text-align:right;margin:.4em 1em"><a id="bascule-langue" href="../fr/explication.html" hreflang="fr" lang="fr" aria-label="French version of this page" title="French version of this page">FR</a></nav>
+<style>.tm-onglets{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:4px 22px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid rgba(128,128,128,.35);font:16px/1.4 system-ui,sans-serif}.tm-onglets a{color:inherit;text-decoration:none;padding:4px 0}.tm-onglets a[aria-current]{font-weight:700;border-bottom:2px solid currentColor}.tm-onglets .bascule-langue{margin-left:auto;padding:6px 18px;border-radius:999px;background:#2453c2;color:#fff;font-weight:700;font-size:18px;letter-spacing:.05em;box-shadow:0 1px 3px rgba(0,0,0,.25)}.tm-onglets .bascule-langue:hover,.tm-onglets .bascule-langue:focus-visible{background:#163a8f;outline:2px solid #163a8f;outline-offset:2px}@media print{.tm-onglets{display:none}}</style><nav class="tm-onglets" aria-label="Pages"><a href="explication.html" aria-current="page">Explanation</a><a href="comparateur.html">Model comparator</a><a class="bascule-langue" id="bascule-langue" href="../fr/explication.html" hreflang="fr" lang="fr" aria-label="French version of this page" title="French version of this page">FR</a></nav>
 <div class="page">
 <nav class="toc" aria-label="Contents">
   <p class="titre">TinyMoon · MCU-WARG</p>
@@ -158,7 +158,6 @@ ul.serre { margin: 0 0 14px; padding-left: 22px; } ul.serre li { margin-bottom: 
   </ol>
 </nav>
 <main>
-<p class="repli-en note">This part is not translated yet: the interactive tables and charts of this page (results, robustness, memory, architecture) are only in the <a href="../fr/explication.html">French version</a>.</p>
 
 <!-- ================================================================ RÉSUMÉ -->
 <header id="resume">
@@ -3089,7 +3088,768 @@ def quantifier_affine(x, echelle, zero, bits=8):
 </main>
 </div>
 
+<script>
+/* ======================================================================
+   DONNÉES — tous les nombres de résultats de la page, avec leur fichier source.
+   Chemins relatifs à  (sauf warg-project/…).
+   Champs : paires ; med, moy, p95 en mètres ; a1 = paires à erreur <= 1 m ;
+   a3 = paires à erreur < 3 m ; null = pas de mesure (voir STATUT).
+   Pour mettre à jour : relancer gen_data.py ou éditer la ligne concernée.
+   ====================================================================== */
+const DATA = {
+  m8: {
+    // source : essais-distillation/comparaison-mcu-warg/test-professeur.json
+    prof: {"paires": 1346, "med": 0.2834, "moy": 0.7423, "p95": 0.7542, "a1": 1309, "a3": 1334, "p10": 10},
+    // source : essais-distillation/comparaison-mcu-warg/test-mcu-warg-m-distille.json
+    m337_mem: {"paires": 1346, "med": 0.3715, "moy": 1.5734, "p95": 0.9656, "a1": 1283, "a3": 1315, "p10": 26},
+    // source : essais-distillation/mcu-warg-grille-fixe/mcu-warg-m-1024-distille/bn.json (moon8)
+    m337_rec: {"paires": 1346, "med": 0.3866, "moy": 1.7367, "p95": 1.6173, "a1": 1217, "a3": 1308, "p10": 36},
+    // source : essais-distillation/mcu-warg-grille-fixe/mcu-warg-m-1024-distille/bn-par-image.json (moon8)
+    m337_img: {"paires": 1346, "med": 0.4099, "moy": 2.0245, "p95": 4.7775, "a1": 1168, "a3": 1254, "p10": 43},
+    // source : essais-distillation/affinage-3m37-1024-bnfige-eclairage/mcu-warg-m-1024-distille/test.json
+    m337_aff: {"paires": 1346, "med": 0.324, "moy": 2.2096, "p95": 1.4275, "a1": 1212, "a3": 1309, "p10": 35},
+    // source : essais-distillation/Engaging · distillation-1m-v1/mcu-warg-1m-1024-distille/test.json
+    m1_mem: {"paires": 1346, "med": 0.3086, "moy": 1.1454, "p95": 0.8504, "a1": 1295, "a3": 1324, "p10": 22},
+    // source : essais-distillation/Engaging · distillation-1m-v1/mcu-warg-1m-1024-distille/bn.json (moon8)
+    m1_rec: {"paires": 1346, "med": 0.3232, "moy": 1.6687, "p95": 1.1615, "a1": 1262, "a3": 1305, "p10": 38},
+    // source : essais-distillation/Engaging · distillation-1m-v1/mcu-warg-1m-1024-distille/bn-par-image.json (moon8)
+    m1_img: {"paires": 1346, "med": 0.3111, "moy": 4.1516, "p95": 42.6763, "a1": 1187, "a3": 1250, "p10": 87},
+    // source : essais-distillation/Engaging · affinage-1m-1024-bnfige-eclairage-v2/mcu-warg-1m-1024-distille/test.json
+    m1_aff: {"paires": 1346, "med": 0.2965, "moy": 3.9872, "p95": 33.8123, "a1": 1229, "a3": 1266, "p10": 79},
+    // source : essais-distillation/comparaison-mcu-warg/test-mcu-warg-500k-distille.json
+    k500_mem: {"paires": 1346, "med": 0.2893, "moy": 1.1758, "p95": 1.0929, "a1": 1268, "a3": 1310, "p10": 19},
+    // source : essais-distillation/Engaging · ref-500k-1024-bnfige/mcu-warg-500k-1024-distille/test.json
+    k500_fige: {"paires": 1346, "med": 0.676, "moy": 4.6354, "p95": 37.3522, "a1": 918, "a3": 1154, "p10": 124},
+    // source : essais-distillation/echelle-500k-1024-e248-bnfige/mcu-warg-500k-1024-distille/test.json
+    k500_e248: {"paires": 1346, "med": 0.5686, "moy": 2.9561, "p95": 18.0526, "a1": 1017, "a3": 1229, "p10": 76},
+    // source : essais-distillation/Engaging · echelle-500k-1024-e48-bnfige/mcu-warg-500k-1024-distille/test.json
+    k500_e48: {"paires": 1346, "med": 0.8266, "moy": 5.4268, "p95": 43.2801, "a1": 780, "a3": 1147, "p10": 133},
+    // source : essais-distillation/Engaging · distillation-758k-1024-v1/mcu-warg-758k-1024-distille/test.json
+    k758_2ep: {"paires": 1346, "med": 0.3525, "moy": 5.5986, "p95": 47.8586, "a1": 1157, "a3": 1206, "p10": 125},
+    // source : essais-distillation/Engaging · distillation-758k-1024-5ep-v1/mcu-warg-758k-1024-distille/test.json
+    k758_5ep: {"paires": 1346, "med": 0.3487, "moy": 6.5876, "p95": 64.8067, "a1": 1178, "a3": 1202, "p10": 144},
+  },
+  m7: {
+    // source : warg-project/warg-local/sorties/dernier-lusnar-complet/validation.csv, époque 7 (dans_1m_pct ; < 3 m non mesuré)
+    prof: {"paires": 1625, "med": 0.1878, "moy": 0.3405, "p95": 0.4001, "a1": null, "pct1": 99.82, "a3": null},
+    // source : essais-distillation/mcu-warg-grille-fixe/mcu-warg-m-1024-distille/bilan.json, époque 5
+    m337_mem: {"paires": 1625, "med": 0.2545, "moy": 0.5018, "p95": 0.6582, "a1": 1615, "a3": 1618},
+    // source : essais-distillation/mcu-warg-grille-fixe/mcu-warg-m-1024-distille/bn.json (retenu.moon7)
+    m337_rec: {"paires": 1625, "med": 0.2753, "moy": 0.4174, "p95": 0.5997, "a1": 1604, "a3": 1621, "p10": 4},
+    // source : essais-distillation/affinage-3m37-1024-bnfige-eclairage/mcu-warg-m-1024-distille/bilan.json, époque 2 (meilleure)
+    m337_aff: {"paires": 1625, "med": 0.2309, "moy": 0.5994, "p95": 0.6793, "a1": 1592, "a3": 1609},
+    // source : essais-distillation/Engaging · distillation-1m-v1/mcu-warg-1m-1024-distille/bilan.json, époque 2
+    m1_mem: {"paires": 1625, "med": 0.2281, "moy": 0.6289, "p95": 0.5657, "a1": 1606, "a3": 1613},
+    // source : essais-distillation/Engaging · affinage-1m-1024-bnfige-eclairage-v2/mcu-warg-1m-1024-distille/bilan.json, époque 3 (meilleure)
+    m1_aff: {"paires": 1625, "med": 0.218, "moy": 1.2717, "p95": 0.6171, "a1": 1579, "a3": 1595},
+  },
+  rob: {
+    // source : essais-distillation/comparaison-mcu-warg/robustesse-professeur.json
+    prof: {"sauvegarde": {"aucune": {"paires": 400, "med": 0.1909, "moy": 0.4453, "p95": 0.3935, "a1": 399, "a3": 399, "p10": 1}, "gamma0.5": {"paires": 400, "med": 0.1883, "moy": 0.4412, "p95": 0.3882, "a1": 399, "a3": 399, "p10": 1}, "gamma2.0": {"paires": 400, "med": 0.1957, "moy": 0.4514, "p95": 0.4221, "a1": 399, "a3": 399, "p10": 1}, "gain0.5": {"paires": 400, "med": 0.1909, "moy": 0.4447, "p95": 0.3945, "a1": 399, "a3": 399, "p10": 1}, "gain1.5": {"paires": 400, "med": 0.2048, "moy": 0.4529, "p95": 0.3993, "a1": 399, "a3": 399, "p10": 1}, "flou3": {"paires": 400, "med": 0.1967, "moy": 0.4069, "p95": 0.4222, "a1": 399, "a3": 399, "p10": 1}, "flou7": {"paires": 400, "med": 0.2583, "moy": 4.7444, "p95": 44.9948, "a1": 369, "a3": 372, "p10": 28}, "masque25": {"paires": 400, "med": 0.2178, "moy": 2.7719, "p95": 1.3674, "a1": 379, "a3": 381, "p10": 19}, "masque25bas": {"paires": 400, "med": 0.1947, "moy": 0.6748, "p95": 0.3944, "a1": 398, "a3": 398, "p10": 2}}},
+    // source : essais-distillation/mcu-warg-grille-fixe/mcu-warg-m-1024-distille/robustesse.json
+    m337: {"sauvegarde": {"aucune": {"paires": 400, "med": 0.2483, "moy": 0.4442, "p95": 0.6717, "a1": 397, "a3": 399, "p10": 1}, "gamma0.5": {"paires": 400, "med": 49.1629, "moy": 49.3178, "p95": 86.2914, "a1": 0, "a3": 1, "p10": 388}, "gamma2.0": {"paires": 400, "med": 38.0558, "moy": 34.0397, "p95": 84.4165, "a1": 139, "a3": 145, "p10": 244}, "gain0.5": {"paires": 400, "med": 43.1401, "moy": 44.3892, "p95": 86.471, "a1": 0, "a3": 0, "p10": 379}, "gain1.5": {"paires": 400, "med": 49.9435, "moy": 50.0109, "p95": 88.4461, "a1": 0, "a3": 1, "p10": 381}, "flou3": {"paires": 400, "med": 0.2819, "moy": 0.8263, "p95": 0.7791, "a1": 390, "a3": 397, "p10": 3}, "flou7": {"paires": 400, "med": 22.8064, "moy": 31.4906, "p95": 82.9126, "a1": 128, "a3": 144, "p10": 234}, "masque25": {"paires": 400, "med": 0.3538, "moy": 11.8551, "p95": 71.8332, "a1": 316, "a3": 326, "p10": 74}, "masque25bas": {"paires": 400, "med": 0.2515, "moy": 0.447, "p95": 0.6417, "a1": 398, "a3": 399, "p10": 1}}, "recalcule": {"aucune": {"paires": 400, "med": 0.2781, "moy": 0.3633, "p95": 0.6007, "a1": 391, "a3": 399, "p10": 1}, "gamma0.5": {"paires": 400, "med": 0.557, "moy": 20.2007, "p95": 74.8485, "a1": 238, "a3": 241, "p10": 154}, "gamma2.0": {"paires": 400, "med": 15.4098, "moy": 27.1524, "p95": 76.7417, "a1": 152, "a3": 161, "p10": 214}, "gain0.5": {"paires": 400, "med": 44.1769, "moy": 47.2337, "p95": 88.2524, "a1": 0, "a3": 1, "p10": 393}, "gain1.5": {"paires": 400, "med": 46.8468, "moy": 44.9736, "p95": 85.8339, "a1": 65, "a3": 65, "p10": 330}, "flou3": {"paires": 400, "med": 0.3333, "moy": 2.3927, "p95": 1.6546, "a1": 369, "a3": 380, "p10": 19}, "flou7": {"paires": 400, "med": 0.5495, "moy": 15.3874, "p95": 70.2546, "a1": 244, "a3": 267, "p10": 114}, "masque25": {"paires": 400, "med": 0.4273, "moy": 12.4385, "p95": 67.3208, "a1": 301, "a3": 310, "p10": 89}, "masque25bas": {"paires": 400, "med": 0.2713, "moy": 0.3066, "p95": 0.6007, "a1": 393, "a3": 400, "p10": 0}}, "par_image": {"aucune": {"paires": 400, "med": 0.2672, "moy": 0.5301, "p95": 0.6923, "a1": 393, "a3": 399, "p10": 1}, "gamma0.5": {"paires": 400, "med": 0.2706, "moy": 0.7225, "p95": 0.6414, "a1": 393, "a3": 397, "p10": 2}, "gamma2.0": {"paires": 400, "med": 0.265, "moy": 1.0966, "p95": 0.6632, "a1": 391, "a3": 395, "p10": 5}, "gain0.5": {"paires": 400, "med": 0.2648, "moy": 0.5259, "p95": 0.6861, "a1": 392, "a3": 399, "p10": 1}, "gain1.5": {"paires": 400, "med": 0.3278, "moy": 0.944, "p95": 0.8512, "a1": 385, "a3": 397, "p10": 3}, "flou3": {"paires": 400, "med": 0.3112, "moy": 1.4157, "p95": 0.769, "a1": 385, "a3": 390, "p10": 9}, "flou7": {"paires": 400, "med": 0.3813, "moy": 5.0766, "p95": 39.3429, "a1": 342, "a3": 349, "p10": 42}, "masque25": {"paires": 400, "med": 0.4267, "moy": 12.1752, "p95": 67.626, "a1": 291, "a3": 302, "p10": 94}, "masque25bas": {"paires": 400, "med": 0.276, "moy": 1.9161, "p95": 1.454, "a1": 377, "a3": 381, "p10": 16}}},
+    // source : essais-distillation/Engaging · distillation-1m-v1/mcu-warg-1m-1024-distille/robustesse.json
+    m1: {"sauvegarde": {"aucune": {"paires": 400, "med": 0.2365, "moy": 0.6123, "p95": 0.5806, "a1": 396, "a3": 397, "p10": 3}, "gamma0.5": {"paires": 400, "med": 0.4965, "moy": 15.4745, "p95": 67.9311, "a1": 244, "a3": 252, "p10": 136}, "gamma2.0": {"paires": 400, "med": 0.5734, "moy": 18.5793, "p95": 63.3238, "a1": 211, "a3": 219, "p10": 164}, "gain0.5": {"paires": 400, "med": 39.0721, "moy": 42.6062, "p95": 88.7965, "a1": 0, "a3": 1, "p10": 393}, "gain1.5": {"paires": 400, "med": 27.65, "moy": 30.5988, "p95": 77.094, "a1": 127, "a3": 133, "p10": 253}}, "recalcule": {"aucune": {"paires": 400, "med": 0.2499, "moy": 0.6869, "p95": 0.5912, "a1": 394, "a3": 397, "p10": 3}, "gamma0.5": {"paires": 400, "med": 0.7532, "moy": 20.9539, "p95": 76.5076, "a1": 204, "a3": 209, "p10": 184}, "gamma2.0": {"paires": 400, "med": 6.8922, "moy": 21.1376, "p95": 66.8564, "a1": 175, "a3": 189, "p10": 198}, "gain0.5": {"paires": 400, "med": 37.2867, "moy": 42.0234, "p95": 87.2271, "a1": 0, "a3": 1, "p10": 373}, "gain1.5": {"paires": 400, "med": 35.926, "moy": 37.5633, "p95": 84.2158, "a1": 63, "a3": 64, "p10": 320}}, "par_image": {"aucune": {"paires": 400, "med": 0.2323, "moy": 1.2064, "p95": 0.7206, "a1": 389, "a3": 394, "p10": 6}, "gamma0.5": {"paires": 400, "med": 0.2362, "moy": 1.1726, "p95": 0.8334, "a1": 385, "a3": 392, "p10": 6}, "gamma2.0": {"paires": 400, "med": 0.225, "moy": 1.2003, "p95": 0.7097, "a1": 389, "a3": 393, "p10": 7}, "gain0.5": {"paires": 400, "med": 0.2362, "moy": 1.3076, "p95": 0.736, "a1": 388, "a3": 393, "p10": 7}, "gain1.5": {"paires": 400, "med": 0.337, "moy": 2.3394, "p95": 7.0284, "a1": 364, "a3": 377, "p10": 20}}},
+    // source : essais-distillation/Engaging · affinage-1m-1024-bnfige-eclairage-v2/mcu-warg-1m-1024-distille/robustesse.json
+    m1_aff: {"sauvegarde": {"aucune": {"paires": 400, "med": 0.2259, "moy": 1.0358, "p95": 0.6923, "a1": 387, "a3": 395, "p10": 5}, "gamma0.5": {"paires": 400, "med": 0.2516, "moy": 2.6525, "p95": 4.1537, "a1": 375, "a3": 379, "p10": 20}, "gamma2.0": {"paires": 400, "med": 0.2573, "moy": 4.769, "p95": 36.8484, "a1": 336, "a3": 355, "p10": 39}, "gain0.5": {"paires": 400, "med": 0.423, "moy": 6.809, "p95": 59.1577, "a1": 305, "a3": 326, "p10": 55}, "gain1.5": {"paires": 400, "med": 0.311, "moy": 1.637, "p95": 1.0751, "a1": 378, "a3": 387, "p10": 12}, "flou3": {"paires": 400, "med": 0.2352, "moy": 1.2312, "p95": 0.7972, "a1": 383, "a3": 395, "p10": 5}, "flou7": {"paires": 400, "med": 0.3069, "moy": 4.4447, "p95": 36.2006, "a1": 350, "a3": 365, "p10": 29}, "masque25": {"paires": 400, "med": 17.5993, "moy": 29.1162, "p95": 84.943, "a1": 188, "a3": 189, "p10": 208}, "masque25bas": {"paires": 400, "med": 0.2243, "moy": 0.978, "p95": 0.6543, "a1": 390, "a3": 396, "p10": 4}}},
+    // source : essais-distillation/affinage-3m37-1024-bnfige-eclairage/mcu-warg-m-1024-distille/robustesse.json
+    m337_aff: {"sauvegarde": {"aucune": {"paires": 400, "med": 0.2321, "moy": 0.5555, "p95": 0.7054, "a1": 392, "a3": 395, "p10": 3}, "gamma0.5": {"paires": 400, "med": 0.2334, "moy": 0.5869, "p95": 0.7372, "a1": 392, "a3": 395, "p10": 4}, "gamma2.0": {"paires": 400, "med": 0.2769, "moy": 2.6667, "p95": 15.4621, "a1": 368, "a3": 372, "p10": 24}, "gain0.5": {"paires": 400, "med": 0.3767, "moy": 6.5279, "p95": 55.7939, "a1": 302, "a3": 331, "p10": 50}, "gain1.5": {"paires": 400, "med": 0.2742, "moy": 1.4739, "p95": 0.8295, "a1": 384, "a3": 388, "p10": 11}, "flou3": {"paires": 400, "med": 0.2252, "moy": 0.9768, "p95": 0.7082, "a1": 392, "a3": 396, "p10": 4}, "flou7": {"paires": 400, "med": 0.3165, "moy": 5.9583, "p95": 55.3538, "a1": 348, "a3": 357, "p10": 43}, "masque25": {"paires": 400, "med": 0.3832, "moy": 16.0425, "p95": 77.2888, "a1": 278, "a3": 286, "p10": 111}, "masque25bas": {"paires": 400, "med": 0.2316, "moy": 0.4898, "p95": 0.6861, "a1": 394, "a3": 397, "p10": 2}}, "recalcule": {"aucune": {"paires": 400, "med": 0.2611, "moy": 1.445, "p95": 0.7072, "a1": 393, "a3": 394, "p10": 6}, "gamma0.5": {"paires": 400, "med": 0.2804, "moy": 4.0558, "p95": 42.704, "a1": 365, "a3": 372, "p10": 26}, "gamma2.0": {"paires": 400, "med": 0.5067, "moy": 15.7256, "p95": 80.5707, "a1": 264, "a3": 280, "p10": 113}, "gain0.5": {"paires": 400, "med": 44.4479, "moy": 42.4172, "p95": 93.1097, "a1": 81, "a3": 81, "p10": 310}, "gain1.5": {"paires": 400, "med": 0.3446, "moy": 7.01, "p95": 61.7169, "a1": 347, "a3": 351, "p10": 47}, "flou3": {"paires": 400, "med": 0.2993, "moy": 10.1413, "p95": 76.123, "a1": 337, "a3": 338, "p10": 62}, "flou7": {"paires": 400, "med": 50.2151, "moy": 42.3464, "p95": 84.8413, "a1": 103, "a3": 104, "p10": 293}, "masque25": {"paires": 400, "med": 0.5649, "moy": 21.3855, "p95": 89.5488, "a1": 249, "a3": 254, "p10": 141}, "masque25bas": {"paires": 400, "med": 0.2647, "moy": 1.4464, "p95": 0.6923, "a1": 393, "a3": 394, "p10": 6}}, "par_image": {"aucune": {"paires": 400, "med": 0.2866, "moy": 4.6975, "p95": 40.436, "a1": 362, "a3": 364, "p10": 35}, "gamma0.5": {"paires": 400, "med": 0.2714, "moy": 4.5899, "p95": 40.436, "a1": 364, "a3": 364, "p10": 35}, "gamma2.0": {"paires": 400, "med": 0.2914, "moy": 4.5703, "p95": 40.9233, "a1": 366, "a3": 367, "p10": 32}, "gain0.5": {"paires": 400, "med": 0.2821, "moy": 3.9675, "p95": 39.6869, "a1": 368, "a3": 371, "p10": 28}, "gain1.5": {"paires": 400, "med": 0.3237, "moy": 6.7441, "p95": 58.849, "a1": 346, "a3": 352, "p10": 45}, "flou3": {"paires": 400, "med": 0.2682, "moy": 2.6286, "p95": 0.8566, "a1": 381, "a3": 381, "p10": 17}, "flou7": {"paires": 400, "med": 0.3566, "moy": 5.9386, "p95": 41.8411, "a1": 340, "a3": 350, "p10": 46}, "masque25": {"paires": 400, "med": 0.7961, "moy": 26.2277, "p95": 86.3604, "a1": 208, "a3": 217, "p10": 178}, "masque25bas": {"paires": 400, "med": 0.2554, "moy": 4.5107, "p95": 41.3455, "a1": 363, "a3": 364, "p10": 35}}},
+  },
+  m8b: {
+    // source : essais-distillation/Engaging · affinage-3m37-1024-masque/mcu-warg-m-1024-distille/test.json
+    m337_mask: {"paires": 1346, "med": 0.3483, "moy": 1.7591, "p95": 1.3075, "a1": 1213, "a3": 1307, "p10": 28},
+    // source : essais-distillation/comparaison-mcu-warg/test-mcu-warg-m-supervise.json
+    m337_sup: {"paires": 1346, "med": 0.3573, "moy": 4.2414, "p95": 32.9379, "a1": 1176, "a3": 1240, "p10": 81},
+    // source : essais-distillation/comparaison-mcu-warg/test-mcu-warg-l-distille.json
+    m9m9: {"paires": 1346, "med": 0.4873, "moy": 11.1795, "p95": 69.2359, "a1": 973, "a3": 1053, "p10": 251},
+    // source : essais-distillation/comparaison-mcu-warg/test-mcu-warg-1m-distille.json
+    m1_local: {"paires": 1346, "med": 0.3604, "moy": 2.0615, "p95": 1.8181, "a1": 1215, "a3": 1289, "p10": 55},
+    // source : essais-distillation/Engaging · distillation-1m-1024-5ep-v1/mcu-warg-1m-1024-distille/test.json
+    m1_5ep: {"paires": 1346, "med": 0.3233, "moy": 2.2252, "p95": 1.4441, "a1": 1258, "a3": 1297, "p10": 47},
+    // source : essais-distillation/Engaging · long-1m-1024-12ep/mcu-warg-1m-1024-distille/test.json
+    m1_12ep: {"paires": 1346, "med": 0.3352, "moy": 1.4274, "p95": 1.0363, "a1": 1271, "a3": 1320, "p10": 24},
+    // source : essais-distillation/Engaging · distillation-1m-768-v1/mcu-warg-1m-768-distille/test.json
+    m1_768: {"paires": 1346, "med": 0.3379, "moy": 2.4183, "p95": 2.3494, "a1": 1211, "a3": 1283, "p10": 62},
+    // source : essais-distillation/Engaging · distillation-1m-768-5ep-v1/mcu-warg-1m-768-distille/test.json
+    m1_768_5ep: {"paires": 1346, "med": 0.3271, "moy": 1.825, "p95": 1.069, "a1": 1268, "a3": 1304, "p10": 42},
+    // source : essais-distillation/Engaging · echelle-1m-1024-e48-bn/mcu-warg-1m-1024-distille/test.json
+    m1_e48: {"paires": 1346, "med": 0.6603, "moy": 6.7521, "p95": 43.2539, "a1": 991, "a3": 1122, "p10": 180},
+    // source : essais-distillation/Engaging · echelle-1m-1024-e248-bnfige-eclairage/mcu-warg-1m-1024-distille/test.json
+    m1_e248: {"paires": 1346, "med": 0.4601, "moy": 3.7927, "p95": 34.5489, "a1": 1013, "a3": 1203, "p10": 90},
+    // source : essais-distillation/affinage-3m37-1024-entree-normalisee/mcu-warg-m-1024-distille/test.json
+    m337_norm: {"paires": 1346, "med": 0.3677, "moy": 3.0589, "p95": 32.1919, "a1": 1208, "a3": 1261, "p10": 73},
+    // source : essais-distillation/Engaging · affinage-1m-1024-entree-normalisee/mcu-warg-1m-1024-distille/test.json
+    m1_norm: {"paires": 1346, "med": 0.294, "moy": 5.9154, "p95": 53.2183, "a1": 1157, "a3": 1201, "p10": 130},
+    // source : essais-distillation/Engaging · affinage-758k-1024-bnfige-eclairage/mcu-warg-758k-1024-distille/test.json
+    k758_aff: {"paires": 1346, "med": 0.2762, "moy": 2.179, "p95": 1.2941, "a1": 1248, "a3": 1302, "p10": 39},
+    // source : essais-distillation/Engaging · ref-500k-1024-bn/mcu-warg-500k-1024-distille/test.json
+    k500_rec: {"paires": 1346, "med": 0.3585, "moy": 4.5075, "p95": 40.8925, "a1": 1171, "a3": 1214, "p10": 103},
+  },
+  m7b: {
+    // source : essais-distillation/Engaging · affinage-3m37-1024-masque/mcu-warg-m-1024-distille/bilan.json, époque 3
+    m337_mask: {"paires": 1625, "med": 0.2339, "moy": 0.5599, "p95": 0.6685, "a1": 1606, "a3": 1614},
+    // source : essais-distillation/Engaging · distillation-1m-768-v1/mcu-warg-1m-768-distille/bilan.json, époque 2
+    m1_768: {"paires": 1625, "med": 0.2894, "moy": 1.6009, "p95": 0.9329, "a1": 1556, "a3": 1582},
+    // source : essais-distillation/Engaging · distillation-1m-768-5ep-v1/mcu-warg-1m-768-distille/bilan.json, époque 4
+    m1_768_5ep: {"paires": 1625, "med": 0.2506, "moy": 0.598, "p95": 0.6347, "a1": 1607, "a3": 1612},
+    // source : essais-distillation/Engaging · distillation-1m-1024-5ep-v1/mcu-warg-1m-1024-distille/bilan.json, époque 4
+    m1_5ep: {"paires": 1625, "med": 0.2226, "moy": 0.4226, "p95": 0.5228, "a1": 1619, "a3": 1620},
+  },
+  r8: {
+    // source : essais-distillation/comparaison-mcu-warg/eclairage-professeur.json (Moon_8)
+    prof: {"aucune": {"paires": 1346, "med": 0.2834, "moy": 0.7423, "p95": 0.7542, "a1": 1309, "a3": 1334, "p10": 10}, "gain0.5": {"paires": 1346, "med": 0.287, "moy": 0.8074, "p95": 0.8263, "a1": 1300, "a3": 1327, "p10": 12}, "gain1.5": {"paires": 1346, "med": 0.2968, "moy": 0.796, "p95": 0.7764, "a1": 1308, "a3": 1328, "p10": 14}, "flou7": {"paires": 1346, "med": 0.3231, "moy": 2.2589, "p95": 1.528, "a1": 1252, "a3": 1290, "p10": 52}, "masque25": {"paires": 1346, "med": 0.3126, "moy": 2.643, "p95": 6.7631, "a1": 1231, "a3": 1269, "p10": 64}, "bandes": {"paires": 1346, "med": 0.2795, "moy": 0.69, "p95": 0.7855, "a1": 1300, "a3": 1325, "p10": 7}},
+    // source : essais-distillation/mcu-warg-grille-fixe/mcu-warg-m-1024-distille/eclairage.json (Moon_8)
+    m337: {"aucune": {"paires": 1346, "med": 0.3715, "moy": 1.5734, "p95": 0.9656, "a1": 1283, "a3": 1315, "p10": 26}, "gain0.5": {"paires": 1346, "med": 47.9107, "moy": 50.0247, "p95": 93.7752, "a1": 1, "a3": 3, "p10": 1329}, "gain1.5": {"paires": 1346, "med": 56.1094, "moy": 55.6079, "p95": 93.4246, "a1": 64, "a3": 70, "p10": 1271}, "flou7": {"paires": 1346, "med": 0.8611, "moy": 22.8023, "p95": 85.6399, "a1": 722, "a3": 805, "p10": 518}, "masque25": {"paires": 1346, "med": 0.4801, "moy": 13.4308, "p95": 73.8964, "a1": 968, "a3": 1036, "p10": 301}, "bandes": {"paires": 1346, "med": 0.3485, "moy": 2.4318, "p95": 1.1576, "a1": 1255, "a3": 1299, "p10": 42}},
+    // source : essais-distillation/Engaging · distillation-1m-v1/mcu-warg-1m-1024-distille/eclairage.json (Moon_8)
+    m1: {"aucune": {"paires": 1346, "med": 0.3086, "moy": 1.1454, "p95": 0.8504, "a1": 1295, "a3": 1324, "p10": 22}, "gain0.5": {"paires": 1346, "med": 45.6171, "moy": 45.6579, "p95": 84.1216, "a1": 0, "a3": 0, "p10": 1324}, "gain1.5": {"paires": 1346, "med": 13.6753, "moy": 25.7447, "p95": 80.2802, "a1": 594, "a3": 628, "p10": 695}, "flou7": {"paires": 1346, "med": 0.6663, "moy": 19.1449, "p95": 81.3168, "a1": 790, "a3": 853, "p10": 469}, "masque25": {"paires": 1346, "med": 0.4653, "moy": 14.3404, "p95": 70.3833, "a1": 907, "a3": 950, "p10": 376}, "bandes": {"paires": 1346, "med": 0.3453, "moy": 2.7475, "p95": 27.0064, "a1": 1209, "a3": 1260, "p10": 74}},
+    // source : essais-distillation/Engaging · affinage-3m37-1024-masque/mcu-warg-m-1024-distille/eclairage.json (Moon_8)
+    m337_mask: {"aucune": {"paires": 1346, "med": 0.3483, "moy": 1.7591, "p95": 1.3075, "a1": 1213, "a3": 1307, "p10": 28}, "gain0.5": {"paires": 1346, "med": 0.4404, "moy": 6.7594, "p95": 54.0789, "a1": 943, "a3": 1084, "p10": 175}, "gain1.5": {"paires": 1346, "med": 0.382, "moy": 3.7572, "p95": 27.4221, "a1": 1190, "a3": 1255, "p10": 73}, "flou7": {"paires": 1346, "med": 0.4202, "moy": 5.299, "p95": 50.452, "a1": 1086, "a3": 1210, "p10": 117}, "masque25": {"paires": 1346, "med": 0.4145, "moy": 8.9137, "p95": 71.7417, "a1": 1052, "a3": 1148, "p10": 185}, "bandes": {"paires": 1346, "med": 0.3768, "moy": 2.3867, "p95": 1.8033, "a1": 1186, "a3": 1292, "p10": 46}},
+    // source : essais-distillation/affinage-3m37-1024-entree-normalisee/mcu-warg-m-1024-distille/eclairage.json (Moon_8)
+    m337_norm: {"aucune": {"paires": 1346, "med": 0.3677, "moy": 3.0589, "p95": 32.1919, "a1": 1208, "a3": 1261, "p10": 73}, "gain0.5": {"paires": 1346, "med": 0.3695, "moy": 3.0252, "p95": 32.1919, "a1": 1207, "a3": 1260, "p10": 73}, "gain1.5": {"paires": 1346, "med": 0.4081, "moy": 4.5655, "p95": 38.04, "a1": 1110, "a3": 1196, "p10": 109}, "flou7": {"paires": 1346, "med": 0.5033, "moy": 5.7832, "p95": 39.7678, "a1": 1010, "a3": 1124, "p10": 173}, "masque25": {"paires": 1346, "med": 1.0412, "moy": 23.2836, "p95": 83.597, "a1": 662, "a3": 744, "p10": 563}, "bandes": {"paires": 1346, "med": 0.4229, "moy": 7.178, "p95": 48.7205, "a1": 1070, "a3": 1107, "p10": 196}},
+  },
+  // source : essais-distillation/comparaison-mcu-warg/grilles.json (professeur WARG, Moon_7, 48 paires, image 1024 px)
+  grilles: {"64": {"paires": 48, "med": 0.6974, "moy": 2.0086, "p95": 1.0973, "a1": 43, "a3": 47, "p10": 1}, "128": {"paires": 48, "med": 0.3488, "moy": 0.3273, "p95": 0.5401, "a1": 48, "a3": 48, "p10": 0}, "256": {"paires": 48, "med": 0.1914, "moy": 0.2102, "p95": 0.3484, "a1": 48, "a3": 48, "p10": 0}, "1024": {"paires": 48, "med": 0.1211, "moy": 0.1359, "p95": 0.2664, "a1": 48, "a3": 48, "p10": 0}},
+  // Résolutions d'image essayées (px), du plus petit au plus grand. Sources dans le champ src.
+  hist: [
+    { px: 128, quoi: 'technical check of the 3.37 M (4 pairs, 1 epoch)', res: 'median 29.5 m on 4 pairs of Moon_7: a functional test, not an accuracy result', src: 'mcu-warg-verification/mcu-warg-m-128-distille/bilan.json' },
+    { px: 192, quoi: 'small “mcu-dense” CNN of 17 k (2 runs, 10 epochs planned)', res: 'Moon_8: median 17.4 and 37.4 m', src: 'mcu-complet-192/comparaison.json' },
+    { px: 256, quoi: 'small CNNs from 17 k to 139 k, a single scale, 32 nodes (8 runs)', res: 'Moon_8: median 13.8 to 39.8 m', src: 'eleves-v1-complet/comparaison.json ; essai64-*/bilan.json' },
+    { px: 384, quoi: '3.37 M and 9.9 M, 256 pairs, 2 epochs', res: 'median 41 to 91 m on 64 pairs of Moon_7: too little data to conclude', src: 'mcu-warg-recherche-384/*/bilan.json' },
+    { px: 512, quoi: '500 k, strides 4-8-16, BatchNorm recomputed, 8 epochs', res: 'Moon_7: median 3.25 m, 48.3% under 3 m', src: 'quart-500k-512-e4/mcu-warg-500k-512-distille/bilan.json' },
+    { px: 768, quoi: 'full 1 M (2 and 5 epochs); 500 k with stride 16', res: '1 M, Moon_8: 95.3% (2 ep.) and 96.9% (5 ep.); 500 k stride 16, Moon_7: median 19.9 and 29.5 m', src: 'Engaging · distillation-1m-768-*/…/test.json ; Engaging · quart-500k-768-e*/…/bilan.json' },
+    { px: 1024, quoi: 'all retained models (native WARG setting)', res: '3.37 M 97.7%; 1 M 98.4% (2 ep.) and 96.4% (5 ep.) on Moon_8', src: 'test.json of the folders cited in m8' },
+  ],
+  // Divers, cités dans le texte.
+  divers: {
+    // source : bilan.json (duree_s) des trois dossiers des modèles présentés
+    duree_s: { m1: [657, 657], m337: [1705, 1732, 1742, 1758, 1719], m337_mask: [1002, 1001, 1003, 1014] },
+    // source : profil-cpu.json (p50_ms) des dossiers Engaging · ref-500k-1024-bnfige, echelle-500k-1024-e248-bnfige, Engaging · echelle-500k-1024-e48-bnfige
+    cpu500k_ms: { e1248: 12020, e248: 5232, e48: 2175 },
+    // source : résumé du projet (resume-cours-pour-agent.md, section 7) : 500 k époque 10, P95 Moon_7 (200 paires)
+    bn500k_ep10_p95: { memorisees: 46.0, recalculees256: 0.659 },
+  },
+  courbe: {
+    // source : essais-distillation/mcu-warg-grille-fixe/mcu-warg-m-1024-distille/bilan.json (époque, % < 3 m, P95 m, médiane m)
+    m337: [[1, 3.02, 81.44, 36.718], [2, 87.38, 29.91, 0.592], [3, 63.94, 63.91, 0.744], [4, 82.15, 67.09, 0.334], [5, 99.57, 0.66, 0.254]],
+    // source : essais-distillation/Engaging · long-1m-1024-12ep/mcu-warg-1m-1024-distille/bilan.json (époque, % < 3 m, P95 m, médiane m)
+    m1_12ep: [[1, 20.8, 80.19, 29.473], [2, 98.95, 0.72, 0.307], [3, 97.05, 0.7, 0.272], [4, 100.0, 0.58, 0.232], [5, 82.71, 64.12, 0.26], [6, 71.75, 78.65, 0.309], [7, 96.8, 0.73, 0.227], [8, 88.37, 50.76, 0.262], [9, 94.4, 36.37, 0.225], [10, 88.0, 53.31, 0.262], [11, 94.15, 38.87, 0.235], [12, 57.05, 82.01, 0.496]],
+    // source : essais-distillation/Engaging · affinage-1m-1024-bnfige-eclairage-v2/mcu-warg-1m-1024-distille/bilan.json (époque, % < 3 m, P95 m, médiane m)
+    m1_aff: [[1, 96.43, 0.73, 0.223], [2, 97.66, 0.59, 0.219], [3, 98.15, 0.62, 0.218], [4, 97.72, 0.62, 0.218]],
+    // source : essais-distillation/affinage-3m37-1024-bnfige-eclairage/mcu-warg-m-1024-distille/bilan.json (époque, % < 3 m, P95 m, médiane m)
+    m337_aff: [[1, 97.29, 0.7, 0.249], [2, 99.02, 0.68, 0.231], [3, 98.46, 0.71, 0.242], [4, 98.89, 0.68, 0.238]],
+  },
+  mcu: {
+    // source : essais-distillation/mcu-warg-grille-fixe/mcu-warg-m-1024-distille/mcu.json
+    m337: {"params": 3371858, "couche_int8": 134217728, "couche": "dpt.head_1.output_conv2.2 (64, 1024, 1024)", "tenseur_int8": 67108864, "gmacs": 141.25, "gmacs_dpt": 121.7, "gmacs_enc": 16.5, "gmacs_gen": 3.05, "travail_fp32": 983316992, "flash_int8": 3371858, "f746_s": 152.9},
+    // source : essais-distillation/Engaging · distillation-1m-v1/mcu-warg-1m-1024-distille/mcu.json
+    m1: {"params": 1005150, "couche_int8": 83886080, "couche": "dpt.head_1.output_conv2.2 (40, 1024, 1024)", "tenseur_int8": 41943040, "gmacs": 53.62, "gmacs_dpt": 46.85, "gmacs_enc": 4.79, "gmacs_gen": 1.98, "travail_fp32": 685124608, "flash_int8": 1005150, "f746_s": 58.0},
+    // source : essais-distillation/Engaging · ref-500k-1024-bnfige/mcu-warg-500k-1024-distille/mcu.json
+    k500_e1248: {"params": 478452, "couche_int8": 58720256, "couche": "dpt.head_1.output_conv2.2 (28, 1024, 1024)", "tenseur_int8": 29360128, "gmacs": 26.65, "gmacs_dpt": 22.89, "gmacs_enc": 2.31, "gmacs_gen": 1.45, "travail_fp32": 435715072, "flash_int8": 478452, "f746_s": 28.8},
+    // source : essais-distillation/echelle-500k-1024-e248-bnfige/mcu-warg-500k-1024-distille/mcu.json
+    k500_e248: {"params": 470542, "couche_int8": 14680064, "couche": "dpt.scratch.refinenet1.out_conv (28, 512, 512)", "tenseur_int8": 7340032, "gmacs": 14.67, "gmacs_dpt": 12.0, "gmacs_enc": 2.31, "gmacs_gen": 0.36, "travail_fp32": 178548736, "flash_int8": 470542, "f746_s": 15.9},
+    // source : essais-distillation/Engaging · echelle-500k-1024-e48-bnfige/mcu-warg-500k-1024-distille/mcu.json
+    k500_e48: {"params": 425000, "couche_int8": 6291456, "couche": "dino.details.0.0 (12, 512, 512)", "tenseur_int8": 3145728, "gmacs": 5.67, "gmacs_dpt": 3.27, "gmacs_enc": 2.31, "gmacs_gen": 0.09, "travail_fp32": 88876032, "flash_int8": 425000, "f746_s": 6.1},
+  },
+  res: {
+    // source : essais-distillation/comparaison-mcu-warg/profil-professeur.json
+    prof_gpu: {"p50_ms": 270.5, "vram_octets": 4351118848, "ram_max_octets": 3231956992, "fichier_octets": 1219316441, "params": 304712386, "encodeur": 303154176, "tete": 1558210},
+    // source : essais-distillation/comparaison-mcu-warg/profil-mcu-warg-m-distille-blocs-2048.json
+    m337_gpu: {"p50_ms": 79.4, "vram_octets": 1006347776, "ram_max_octets": 2139967488, "fichier_octets": 13615377, "params": 3371858, "encodeur": 1813648, "tete": 1558210},
+    // source : essais-distillation/comparaison-mcu-warg/profil-mcu-warg-m-distille-blocs-2048-cpu.json
+    m337_cpu: {"p50_ms": 14322.0, "vram_octets": null, "ram_max_octets": 2224451584, "fichier_octets": 13615377, "params": 3371858, "encodeur": 1813648, "tete": 1558210},
+    // source : essais-distillation/comparaison-mcu-warg/profil-engaging-1m-v1-blocs-2048.json
+    m1_gpu: {"p50_ms": 64.3, "vram_octets": 698152960, "ram_max_octets": 2048847872, "fichier_octets": 4126481, "params": 1005150, "encodeur": 480032, "tete": 525118},
+    // source : essais-distillation/comparaison-mcu-warg/profil-engaging-1m-v1-blocs-2048-cpu.json
+    m1_cpu: {"p50_ms": 14048.4, "vram_octets": null, "ram_max_octets": 1684500480, "fichier_octets": 4126481, "params": 1005150, "encodeur": 480032, "tete": 525118},
+  },
+};
 
+/* Mesures absentes : texte affiché à la place des chiffres. */
+const STATUT = {};
+Object.assign(DATA.m8, DATA.m8b);
+Object.assign(DATA.m7, DATA.m7b);
+
+/* Architectures, copiées de chercher_mcu_warg.py:46-53 ; paramètres de profils.json. */
+const ARCH = {
+  m337: { nom: '3.37 M', stem: 24, details: 32, contexte: 96, largeur: 192, profondeur: 4, expansion: 3, tokens: 1024, dpt: 64,
+          params: 3371858, enc: 1813648, tete: 1558210 },
+  m1:   { nom: '1 M', stem: 16, details: 24, contexte: 64, largeur: 112, profondeur: 4, expansion: 3, tokens: 256, dpt: 40,
+          params: 1005150, enc: 480032, tete: 525118 },
+};
+
+const nf = (x, d = 2) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(',', '.');
+const ni = x => Math.round(x).toLocaleString('fr-FR');
+const mo = o => nf(o / 1e6, 1) + ' MB';
+const get = cle => cle.split('.').reduce((o, k) => (o == null ? undefined : o[k]), DATA);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+function pct(d, k) {
+  if (k === 'a1' && d.a1 == null && d.pct1 != null) return nf(d.pct1, 1) + ' %';
+  if (d[k] == null) return null;
+  return nf(100 * d[k] / d.paires, 1) + ' %';
+}
+function cellules(d) {
+  if (!d) return null;
+  return [nf(d.med), nf(d.moy), nf(d.p95), pct(d, 'a3'), pct(d, 'a1')];
+}
+/* Tableau à cinq mesures ; la première ligne doit être le professeur. */
+function tableau(id, lignes, colRegime = true) {
+  const tete = '<thead><tr><th>Model</th><th>Median (m)</th><th>Mean (m)</th><th>P95 (m)</th><th>% &lt; 3 m</th><th>% ≤ 1 m</th></tr></thead>';
+  const corps = lignes.map(([nom, regime, cle, statut]) => {
+    const d = typeof cle === 'string' ? get(cle) : cle;
+    const c = cellules(d);
+    const lib = `${esc(nom)}${regime ? `<span class="regime">${esc(regime)}</span>` : ''}`;
+    const cls = /teacher/i.test(nom) ? ' class="prof"' : '';
+    if (!c) return `<tr${cls}><td>${lib}</td><td class="na" colspan="5">${esc(statut || STATUT[cle] || 'not measured')}</td></tr>`;
+    return `<tr${cls}><td>${lib}</td>` + c.map(v => v == null ? '<td class="na">not measured</td>' : `<td>${v}</td>`).join('') + '</tr>';
+  }).join('');
+  document.getElementById(id).innerHTML = `<table>${tete}<tbody>${corps}</tbody></table>`;
+}
+
+/* ---------- Chiffres clés */
+(function () {
+  const p = DATA.m8.prof, a = DATA.m8.m337_mem, b = DATA.m8.m1_mem;
+  const f = d => nf(100 * d.a3 / d.paires, 1) + ' %';
+  document.getElementById('chiffres-cles').innerHTML = [
+    [ni(DATA.res.prof_gpu.params / 1e6) + ' M', 'parameters of the WARG teacher'],
+    ['3.37 M → 1 M', `students: ${nf(DATA.res.prof_gpu.params / ARCH.m337.params, 0)}× and ${nf(DATA.res.prof_gpu.params / ARCH.m1.params, 0)}× smaller`],
+    [f(p), 'teacher, Moon_8 &lt; 3 m'],
+    [f(a), '3.37 M, Moon_8 &lt; 3 m'],
+    [f(b), '1 M, Moon_8 &lt; 3 m'],
+    [f(DATA.m8.m337_mask), '3.37 M fine-tuned with lighting + mask, Moon_8 &lt; 3 m'],
+    [mo(DATA.res.m1_gpu.fichier_octets), `size of the 1 M on disk (teacher: ${nf(DATA.res.prof_gpu.fichier_octets / 1e9, 2)} GB)`],
+  ].map(([v, t]) => `<div class="chiffre"><b>${v}</b><span>${t}</span></div>`).join('');
+})();
+
+/* ---------- Tableaux de résultats */
+tableau('tab-m8', [
+  ['WARG teacher 305 M', 'no BatchNorm', 'm8.prof'],
+  ['3.37 M, epoch 5', 'stored averages', 'm8.m337_mem'],
+  ['3.37 M, epoch 5', 'recomputed (259 pairs)', 'm8.m337_rec'],
+  ['3.37 M, epoch 5', 'image by image', 'm8.m337_img'],
+  ['3.37 M fine-tuned, frozen BN + lighting', 'frozen', 'm8.m337_aff'],
+  ['1 M, epoch 2', 'stored averages', 'm8.m1_mem'],
+  ['1 M, epoch 2', 'recomputed (259 pairs)', 'm8.m1_rec'],
+  ['1 M, epoch 2', 'image by image', 'm8.m1_img'],
+  ['1 M fine-tuned, frozen BN + lighting', 'frozen', 'm8.m1_aff'],
+]);
+tableau('tab-m7', [
+  ['WARG teacher 305 M', 'without BatchNorm, epoch 7', 'm7.prof'],
+  ['3.37 M, epoch 5', 'stored averages', 'm7.m337_mem'],
+  ['3.37 M, epoch 5', 'recomputed (259 pairs)', 'm7.m337_rec'],
+  ['3.37 M fine-tuned, epoch 2', 'frozen', 'm7.m337_aff'],
+  ['1 M, epoch 2', 'stored averages', 'm7.m1_mem'],
+  ['1 M fine-tuned, epoch 3', 'frozen', 'm7.m1_aff'],
+]);
+tableau('tab-comp', [
+  ['WARG teacher 305 M', 'no BatchNorm', 'm8.prof'],
+  ['500 k, epoch 7', 'stored averages', 'm8.k500_mem'],
+  ['758 k, 2 epochs', 'stored averages', 'm8.k758_2ep'],
+  ['758 k, 5 epochs (ep. 4)', 'stored averages', 'm8.k758_5ep'],
+]);
+tableau('tab-tetes', [
+  ['WARG teacher 305 M', 'no BatchNorm', 'm8.prof'],
+  ['500 k, scales 1-2-4-8', 'frozen from the start', 'm8.k500_fige'],
+  ['500 k, scales 2-4-8', 'frozen from the start', 'm8.k500_e248'],
+  ['500 k, scales 4-8 (head at one quarter)', 'frozen from the start', 'm8.k500_e48'],
+]);
+document.querySelector('#tab-comp').insertAdjacentHTML('afterend', '<p class="note">Moon_8, 1 346 pairs, 4 maps.</p>');
+document.querySelector('#tab-tetes').insertAdjacentHTML('afterend', '<p class="note">Moon_8, 1 346 pairs, 4 maps. The three 500 k models have their BatchNorm frozen from the start (8 epochs).</p>');
+
+/* ---------- Lecture des résultats (texte calculé à partir des données) */
+(function () {
+  const m = DATA.m8, s = DATA.m7;
+  const p3 = d => nf(100 * d.a3 / d.paires, 1);
+  const items = [
+    `With the stored averages, both students stay within 0.7 to 1.4 points of the teacher on the share of pairs under 3 m (Moon_8): ${p3(m.m337_mem)} % and ${p3(m.m1_mem)} % against ${p3(m.prof)} %. The medians are close (${nf(m.m337_mem.med)} and ${nf(m.m1_mem.med)} m against ${nf(m.prof.med)} m). The means are 1.5 to 2.1 times higher, pulled up by a few very wrong pairs: ${m.m337_mem.p10} and ${m.m1_mem.p10} pairs beyond 10 m, against ${m.prof.p10} for the teacher (field <code>a_plus_10m</code>).`,
+    `The 1 M does slightly better than the 3.37 M on Moon_8 (${p3(m.m1_mem)} % against ${p3(m.m337_mem)} %). The gap is ${m.m1_mem.a3 - m.m337_mem.a3} pairs out of 1 346. Since the result depends on the stored BatchNorm statistics, it should not be presented as a solid ranking.`,
+    `Fine-tuning the 1 M with frozen BatchNorm + lighting is costly on Moon_8: ${p3(m.m1_aff)} % under 3 m against ${p3(m.m1_mem)} %, P95 ${nf(m.m1_aff.p95)} m against ${nf(m.m1_mem.p95)} m, ${m.m1_aff.p10} pairs beyond 10 m against ${m.m1_mem.p10}. It gains on lighting (Moon_7, 2× darker: ${nf(100 * DATA.rob.m1_aff.sauvegarde['gain0.5'].a3 / 400, 1)} % against ${nf(100 * DATA.rob.m1.sauvegarde['gain0.5'].a3 / 400, 1)} %) but loses accuracy: the published 1 M remains the reference model.`,
+    `The fine-tuned 3.37 M keeps almost the same share under 3 m on Moon_8 (${p3(m.m337_aff)} % against ${p3(m.m337_mem)} % before fine-tuning) but loses precision: ${nf(100 * m.m337_aff.a1 / m.m337_aff.paires, 1)} % ≤ 1 m against ${nf(100 * m.m337_mem.a1 / m.m337_mem.paires, 1)} %, mean ${nf(m.m337_aff.moy)} m against ${nf(m.m337_mem.moy)} m, P95 ${nf(m.m337_aff.p95)} m against ${nf(m.m337_mem.p95)} m, ${m.m337_aff.p10} pairs beyond 10 m against ${m.m337_mem.p10}. In exchange, it withstands lighting better (next section).`,
+  ];
+  document.getElementById('lecture-resultats').innerHTML = items.map(t => `<li>${t}</li>`).join('');
+})();
+
+/* ---------- Résultat de l'affinage du 3,37 M (texte calculé à partir des données) */
+(function () {
+  const z = document.getElementById('resultat-affinage');
+  const A = DATA.rob.m337_aff, B = DATA.rob.m337, P = DATA.rob.prof, m = DATA.m8;
+  if (!A || !m.m337_aff) { z.innerHTML = '<li>Measurement in progress.</li>'; return; }
+  const p = d => nf(100 * d.a3 / d.paires, 1) + ' %';
+  const s = A.sauvegarde, b = B.sauvegarde;
+  z.innerHTML = [
+    `Lighting (Moon_7, 400 pairs, % &lt; 3 m): at 2× darker, ${p(s['gain0.5'])} against ${p(b['gain0.5'])} before fine-tuning and ${p(P.sauvegarde['gain0.5'])} for the teacher; at 1.5× brighter, ${p(s['gain1.5'])} against ${p(b['gain1.5'])}; gamma 2, ${p(s['gamma2.0'])} against ${p(b['gamma2.0'])}. The collapse to 0 % is gone, but the model reaches neither the robustness of the teacher nor that of the original in the “image by image” regime (${p(B.par_image['gain0.5'])}).`,
+    `Normal image: ${p(s.aucune)} on these 400 pairs (${p(b.aucune)} before fine-tuning). Strong blur also improves (${p(s.flou7)} against ${p(b.flou7)}), although the fine-tuning lighting contains none; the WARG augmentation, also active during fine-tuning, contains a blur (<span class="loc">augment.py:14-17</span>), an unverified cause. The central black square stays low (${p(s.masque25)}).`,
+    `Moon_8: ${p(m.m337_aff)} under 3 m against ${p(m.m337_mem)} before fine-tuning, but ${nf(100 * m.m337_aff.a1 / m.m337_aff.paires, 1)} % ≤ 1 m against ${nf(100 * m.m337_mem.a1 / m.m337_mem.paires, 1)} %, P95 ${nf(m.m337_aff.p95)} m against ${nf(m.m337_mem.p95)} m.`,
+    `This model was trained with frozen statistics: the “image by image” regime no longer suits it (${p(A.par_image.aucune)} on the normal image, P95 ${nf(A.par_image.aucune.p95, 1)} m). It is used with its stored statistics, which can be folded into the convolutions.`,
+  ].map(x => `<li>${x}</li>`).join('');
+})();
+
+/* ---------- Ressources */
+(function () {
+  const r = DATA.res, gi = o => nf(o / 2 ** 30, 2) + ' GiB';
+  const L = [
+    ['WARG teacher 305 M', r.prof_gpu, null],
+    ['3.37 M', r.m337_gpu, r.m337_cpu],
+    ['1 M', r.m1_gpu, r.m1_cpu],
+  ];
+  const corps = L.map(([n, g, c]) => `<tr${/teacher/.test(n) ? ' class="prof"' : ''}><td>${n}</td><td>${ni(g.params)}</td><td>${g.fichier_octets > 1e9 ? nf(g.fichier_octets / 1e9, 2) + ' GB' : mo(g.fichier_octets)}</td><td>${gi(g.vram_octets)}</td><td>${nf(g.p50_ms, 0)} ms</td><td>${c ? nf(c.p50_ms / 1000, 1) + ' s' : '<span class="na">not measured</span>'}</td><td>${c ? gi(c.ram_max_octets) : '—'}</td></tr>`).join('');
+  document.getElementById('tab-res').innerHTML = `<table><thead><tr><th>Model</th><th>Parameters</th><th>Size on disk</th><th>Peak VRAM</th><th>GPU latency</th><th>CPU per pair</th><th>Process RAM (CPU)</th></tr></thead><tbody>${corps}</tbody></table>`;
+})();
+
+/* ---------- Schéma du pipeline */
+(function () {
+  const g = document.getElementById('pp-grille');
+  let s = '';
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    const d = Math.hypot(i - 5, j - 2);
+    const o = Math.max(.08, 1 - d / 5);
+    s += `<rect x="${j * 9}" y="${i * 9}" width="8" height="8" fill="var(--accent)" opacity="${o.toFixed(2)}"/>`;
+  }
+  s += `<rect class="pulse" x="${2 * 9 - 1}" y="${5 * 9 - 1}" width="10" height="10" fill="none" stroke="var(--warn)" stroke-width="2"/>`;
+  g.innerHTML = s;
+  const V = {
+    prof: { e1: 'DINOv3-L, frozen', e2: '303 M parameters', e3: '4 token layers, stride 16', d1: '64 channels (WARG)', enc: false, dpt: false,
+            leg: 'Teacher: 304.7 M parameters, of which 1.56 M outside the encoder' },
+    m337: { e1: 'MobileNetV2 CNN', e2: '1.81 M parameters', e3: '4 taps → tokens of 1024', d1: '64 channels (copied)', enc: true, dpt: false,
+            leg: 'Student 3.37 M: new encoder, heads copied from the teacher then fine-tuned' },
+    m1:   { e1: 'MobileNetV2 CNN', e2: '0.48 M parameters', e3: '4 taps → tokens of 256', d1: '40 channels (reduced)', enc: true, dpt: true,
+            leg: 'Student 1 M: reduced encoder and DPT head, initialized from the 3.37 M' },
+  };
+  function montre(k) {
+    const v = V[k];
+    document.getElementById('pp-enc-1').textContent = v.e1;
+    document.getElementById('pp-enc-2').textContent = v.e2;
+    document.getElementById('pp-enc-3').textContent = v.e3;
+    document.getElementById('pp-dpt-1').textContent = v.d1;
+    document.getElementById('pp-enc').setAttribute('stroke', v.enc ? 'var(--warn)' : 'var(--line)');
+    document.getElementById('pp-enc').setAttribute('fill', v.enc ? 'var(--warn-soft)' : 'var(--surface)');
+    document.getElementById('pp-dpt').setAttribute('stroke', v.dpt ? 'var(--warn)' : 'var(--line)');
+    document.getElementById('pp-dpt').setAttribute('fill', v.dpt ? 'var(--warn-soft)' : 'var(--surface)');
+    document.getElementById('pp-legende').textContent = v.leg;
+  }
+  lierBascule('data-pipe', montre);
+  montre('prof');
+})();
+
+function lierBascule(attr, fn) {
+  const boutons = document.querySelectorAll(`[${attr}]`);
+  boutons.forEach(b => b.addEventListener('click', () => {
+    boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    fn(b.getAttribute(attr));
+  }));
+}
+
+/* ---------- Architecture : formes des cartes à 1024 px */
+function formes(a, H = 1024) {
+  const h = a.dpt;
+  return [
+    { n: 'Image', c: 3, r: H, p: 'in' },
+    { n: 'Conv 3×3 /2', c: a.stem, r: H / 2, p: 'enc' },
+    { n: 'Inv. block /2', c: a.details, r: H / 4, p: 'enc' },
+    { n: 'Inv. block /2', c: a.contexte, r: H / 8, p: 'enc' },
+    { n: 'Inv. block /2', c: a.largeur, r: H / 16, p: 'enc' },
+    { n: `${a.profondeur} blocks (stride 16)`, c: a.largeur, r: H / 16, p: 'enc' },
+    { n: 'Tokens × 4', c: a.tokens, r: H / 16, p: 'enc', t: `4 × 4096 tokens × ${a.tokens}` },
+    { n: 'DPT stride 8', c: h, r: H / 8, p: 'dpt' },
+    { n: 'DPT stride 4', c: h, r: H / 4, p: 'dpt' },
+    { n: 'DPT stride 2', c: h, r: H / 2, p: 'dpt' },
+    { n: 'DPT stride 1', c: h, r: H, p: 'pic' },
+  ];
+}
+function dessineArch(k) {
+  const a = ARCH[k], F = formes(a);
+  const svg = document.getElementById('svg-arch');
+  const x0 = 20, pasX = 88, base = 250;
+  let s = `<text x="20" y="22" font-size="13" font-weight="650" fill="currentColor">Student ${a.nom} · encoder ${ni(a.enc)} + heads ${ni(a.tete)} = ${ni(a.params)} parameters</text>`;
+  s += `<line x1="${x0 + pasX * 6 + 80}" y1="34" x2="${x0 + pasX * 6 + 80}" y2="300" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+  s += `<text x="${x0 + pasX * 3}" y="48" font-size="12" fill="var(--muted)" text-anchor="middle">encoder (replaces DINOv3)</text>`;
+  s += `<text x="${x0 + pasX * 8.6}" y="48" font-size="12" fill="var(--muted)" text-anchor="middle">DPT head (WARG)</text>`;
+  F.forEach((f, i) => {
+    const hh = 22 + 160 * Math.sqrt(f.r / 1024);
+    const ww = Math.min(70, 10 + 60 * Math.sqrt(f.c / 1024));
+    const x = x0 + i * pasX + (70 - ww) / 2, y = base - hh;
+    const coul = f.p === 'pic' ? 'var(--warn)' : f.p === 'dpt' ? 'var(--accent)' : f.p === 'in' ? 'var(--muted)' : 'var(--ok)';
+    s += `<rect class="trans" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${ww.toFixed(1)}" height="${hh.toFixed(1)}" rx="4" fill="${coul}" opacity="${f.p === 'pic' ? .9 : .55}"/>`;
+    s += `<text x="${x0 + i * pasX + 35}" y="${base + 18}" font-size="11.5" text-anchor="middle" fill="currentColor" font-weight="600">${f.c} × ${f.r}²</text>`;
+    s += `<text x="${x0 + i * pasX + 35}" y="${base + 34}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${f.n}</text>`;
+    if (f.t) s += `<text x="${x0 + i * pasX + 35}" y="${base + 50}" font-size="10" text-anchor="middle" fill="var(--muted)">${f.t}</text>`;
+  });
+  s += `<text x="${x0 + 10 * pasX + 35}" y="${base + 66}" font-size="11" text-anchor="middle" fill="var(--warn)" font-weight="650">one map: ${nf(a.dpt * 1024 * 1024 / 1e6, 1)} MB int8</text>`;
+  svg.innerHTML = s;
+}
+lierBascule('data-arch', dessineArch);
+dessineArch('m337');
+
+/* ---------- Comparateur BatchNorm */
+const CONDS = [
+  ['aucune', 'normal image'], ['gain0.5', '2× darker'], ['gain1.5', '1.5× brighter'],
+  ['gamma0.5', 'gamma 0.5'], ['gamma2.0', 'gamma 2'], ['flou3', 'blur σ = 3 px'],
+  ['flou7', 'strong blur σ = 7 px'], ['masque25', 'central black square 25 %'], ['masque25bas', 'black lower quarter'],
+];
+let bnModele = 'm337', condCourante = 'gain0.5';
+function lignesRob(mod, cond) {
+  const r = DATA.rob, nom = ARCH[mod].nom;
+  const v = (src, reg) => (src && src[reg] && src[reg][cond]) || null;
+  const aff = r[mod + '_aff'];
+  return [
+    ['WARG teacher 305 M', 'no BatchNorm', v(r.prof, 'sauvegarde')],
+    [nom, 'stored averages', v(r[mod], 'sauvegarde')],
+    [nom, 'recomputed (259 pairs)', v(r[mod], 'recalcule')],
+    [nom, 'image by image', v(r[mod], 'par_image')],
+    [nom + ' fine-tuned', 'frozen + lighting', aff ? v(aff, 'sauvegarde') : null, STATUT['rob.' + mod + '_aff']],
+  ];
+}
+function dessineBN() {
+  const g = +document.getElementById('gain').value;
+  document.getElementById('gain-val').textContent = 'gain ' + nf(g);
+  const svg = document.getElementById('svg-bn');
+  const W = 300, Hh = 150, top = 42;
+  const panneaux = [
+    { t: 'Stored averages', mu: 2 * (g - 1), sd: g, bande: null },
+    { t: 'Image by image', mu: 0, sd: 1, bande: null },
+    { t: 'Frozen + fine-tuning with lighting', mu: 2 * (g - 1), sd: g, bande: [2 * (0.4 - 1), 2 * (1.6 - 1)] },
+  ];
+  const X = (z, i) => 20 + i * 330 + (z + 4) / 8 * W;
+  const Y = d => top + Hh - d * Hh * 2.2;
+  const dens = (z, m, s) => Math.exp(-0.5 * ((z - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+  let s = '';
+  panneaux.forEach((p, i) => {
+    s += `<text x="${20 + i * 330}" y="20" font-size="13" font-weight="650" fill="currentColor">${p.t}</text>`;
+    if (p.bande) {
+      s += `<rect x="${X(p.bande[0], i)}" y="${top}" width="${X(p.bande[1], i) - X(p.bande[0], i)}" height="${Hh}" fill="var(--ok-soft)"/>`;
+      s += `<text x="${X(0, i)}" y="${top + 12}" font-size="10.5" text-anchor="middle" fill="var(--ok)">shifts seen during fine-tuning</text>`;
+    }
+    s += `<line x1="${X(-4, i)}" y1="${top + Hh}" x2="${X(4, i)}" y2="${top + Hh}" stroke="var(--grid)"/>`;
+    [-3, 0, 3].forEach(z => { s += `<text x="${X(z, i)}" y="${top + Hh + 16}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${z}</text>`; });
+    let ref = '', act = `M${X(-4, i)},${Y(0)}`;
+    for (let z = -4; z <= 4.0001; z += 0.1) {
+      ref += (ref ? 'L' : 'M') + X(z, i).toFixed(1) + ',' + Y(dens(z, 0, 1)).toFixed(1);
+      act += 'L' + X(z, i).toFixed(1) + ',' + Math.max(top, Y(dens(z, p.mu, p.sd))).toFixed(1);
+    }
+    act += `L${X(4, i)},${Y(0)}Z`;
+    const horsPlage = p.bande ? (p.mu < p.bande[0] || p.mu > p.bande[1]) : i === 0 && Math.abs(p.mu) > 0.3;
+    const coul = i === 1 ? 'var(--ok)' : horsPlage ? 'var(--warn)' : (i === 2 ? 'var(--ok)' : 'var(--accent)');
+    s += `<path d="${act}" fill="${coul}" opacity=".35" stroke="${coul}" stroke-width="1.5"/>`;
+    s += `<path d="${ref}" fill="none" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.2"/>`;
+    const msg = i === 1 ? 'recentred: the gain cancels out' :
+      i === 0 ? `shift ${nf(p.mu, 1)} σ, nothing recentres` :
+      (horsPlage ? `shift ${nf(p.mu, 1)} σ, outside the learned range` : `shift ${nf(p.mu, 1)} σ, inside the learned range`);
+    s += `<text x="${20 + i * 330}" y="${top + Hh + 36}" font-size="12" fill="${coul}" font-weight="600">${msg}</text>`;
+  });
+  svg.innerHTML = s;
+  const cond = g < 0.75 ? 'gain0.5' : g > 1.25 ? 'gain1.5' : 'aucune';
+  const lib = CONDS.find(c => c[0] === cond)[1];
+  tableau('tab-bn', lignesRob(bnModele, cond).map(([n, r, d, st]) => [n, r, d, st]));
+  document.querySelector('#tab-bn table').insertAdjacentHTML('beforebegin', `<p class="note">Measurement closest to the slider: <b>${lib}</b> · Moon_7, 400 spread pairs · model ${ARCH[bnModele].nom}</p>`);
+}
+document.getElementById('gain').addEventListener('input', dessineBN);
+lierBascule('data-bnmod', k => { bnModele = k; dessineBN(); });
+dessineBN();
+
+/* ---------- Tableau de robustesse */
+(function () {
+  const zone = document.getElementById('conds');
+  zone.innerHTML = CONDS.map(([k, l]) => `<button type="button" data-cond="${k}" aria-pressed="${k === condCourante}">${l}</button>`).join('');
+  function rend(cond) {
+    condCourante = cond;
+    const L = [lignesRob('m337', cond)[0], ...lignesRob('m337', cond).slice(1), ...lignesRob('m1', cond).slice(1)];
+    tableau('tab-rob', L);
+  }
+  lierBascule('data-cond', rend);
+  rend(condCourante);
+})();
+
+/* ---------- Courbes par époque */
+(function () {
+  const svg = document.getElementById('svg-courbes');
+  const C = [
+    ['original 3.37 M', DATA.courbe.m337, 5, 'var(--accent)'],
+    ['1 M, 12 epochs', DATA.courbe.m1_12ep, 4, 'var(--warn)'],
+    ['1 M fine-tuned (frozen BN)', DATA.courbe.m1_aff, 3, 'var(--ok)'],
+    ['3.37 M fine-tuned (frozen BN)', DATA.courbe.m337_aff, 2, 'currentColor'],
+  ];
+  const x0 = 60, x1 = 700, y0 = 220, y1 = 20;
+  const X = e => x0 + (e - 1) / 11 * (x1 - x0), Y = p => y0 - p / 100 * (y0 - y1);
+  let s = '';
+  [0, 25, 50, 75, 100].forEach(p => {
+    s += `<line x1="${x0}" y1="${Y(p)}" x2="${x1}" y2="${Y(p)}" stroke="var(--grid)" stroke-width="${p === 100 ? 1 : .6}"/>`;
+    s += `<text x="${x0 - 8}" y="${Y(p) + 4}" font-size="11" text-anchor="end" fill="var(--muted)">${p} %</text>`;
+  });
+  for (let e = 1; e <= 12; e++) s += `<text x="${X(e)}" y="${y0 + 18}" font-size="11" text-anchor="middle" fill="var(--muted)">${e}</text>`;
+  s += `<text x="${(x0 + x1) / 2}" y="${y0 + 36}" font-size="11.5" text-anchor="middle" fill="var(--muted)">epoch</text>`;
+  C.forEach(([nom, pts, best, coul], i) => {
+    s += `<polyline fill="none" stroke="${coul}" stroke-width="2" points="${pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`;
+    pts.forEach(p => { s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${p[0] === best ? 5.5 : 3.5}" fill="${p[0] === best ? coul : 'var(--surface)'}" stroke="${coul}" stroke-width="1.8"><title>${nom}, epoch ${p[0]}: ${nf(p[1], 1)} % &lt; 3 m, P95 ${nf(p[2], 1)} m</title></circle>`; });
+    s += `<line x1="740" y1="${40 + i * 30}" x2="770" y2="${40 + i * 30}" stroke="${coul}" stroke-width="2.5"/><text x="780" y="${44 + i * 30}" font-size="12.5" fill="currentColor">${nom}</text>`;
+  });
+  svg.innerHTML = s;
+})();
+
+/* ---------- Profil mémoire analytique (modèle du cours 10, int8) */
+function etages(a, H = 1024) {
+  const q = H / 2, s4 = H / 4, s8 = H / 8, n = (H / 16) ** 2, e = a.expansion, h = a.dpt, c = x => x * x;
+  return [
+    ['Encoder · input conv', 'enc', 3 * H * H + a.stem * c(q)],
+    ['Encoder · inverted block 1 (1/2 → 1/4)', 'enc', 2 * a.stem * c(q)],
+    ['Encoder · inverted block 2 (→ 1/8)', 'enc', 3 * a.details * c(s4)],
+    ['Encoder · inverted block 3 (→ 1/16)', 'enc', (1 + e) * a.contexte * c(s8)],
+    ['Encoder · context blocks (1/16)', 'enc', 2 * e * a.largeur * n],
+    ['Encoder · adapters → tokens', 'enc', (a.largeur + a.tokens) * n],
+    ['DPT · projections', 'dpt', Math.max((a.tokens + 2 * h) * n, (h / 2) * (n + c(s4)))],
+    ['DPT · stride 8 head', 'dpt', 2 * h * c(s8)],
+    ['DPT · fusion and stride 4 head', 'dpt', 2 * h * c(s4)],
+    ['DPT · fusion and stride 2 head', 'dpt', 2 * h * c(q)],
+    ['DPT · stride 1 head (head_1.output_conv2)', 'pic', 2 * h * H * H],
+    ['Nodes · 1×1 heads at stride 1', 'gen', (h + 8) * H * H],
+  ];
+}
+function dessineMem(k) {
+  const a = ARCH[k], E = etages(a), M = DATA.mcu[k];
+  const svg = document.getElementById('svg-mem');
+  const x0 = 300, x1 = 900, haut = 30, pas = 32;
+  const max = Math.max(...E.map(e => e[2]));
+  const X = v => x0 + v / 140e6 * (x1 - x0);
+  let s = `<text x="0" y="18" font-size="13" font-weight="650" fill="currentColor">${a.nom} · int8 working memory per stage (MB)</text>`;
+  [0, 25, 50, 75, 100, 125].forEach(v => {
+    s += `<line x1="${X(v * 1e6)}" y1="${haut}" x2="${X(v * 1e6)}" y2="${haut + pas * E.length}" stroke="var(--grid)" stroke-width=".6"/>`;
+    s += `<text x="${X(v * 1e6)}" y="${haut + pas * E.length + 16}" font-size="11" text-anchor="middle" fill="var(--muted)">${v}</text>`;
+  });
+  E.forEach(([nom, p, v], i) => {
+    const y = haut + i * pas + 6;
+    const coul = p === 'pic' ? 'var(--warn)' : p === 'dpt' ? 'var(--accent)' : p === 'gen' ? 'var(--muted)' : 'var(--ok)';
+    s += `<text x="${x0 - 10}" y="${y + 14}" font-size="12" text-anchor="end" fill="currentColor">${nom}</text>`;
+    s += `<rect class="trans" x="${x0}" y="${y}" width="${Math.max(1.5, X(v) - x0).toFixed(1)}" height="20" rx="3" fill="${coul}" opacity="${p === 'pic' ? .95 : .6}"/>`;
+    s += `<text x="${(X(v) + 6).toFixed(1)}" y="${y + 14}" font-size="11.5" fill="currentColor">${nf(v / 1e6, 1)}</text>`;
+  });
+  s += `<text x="${X(320e3) + 4}" y="${haut - 2}" font-size="10.5" fill="var(--warn)">320 kB</text>`;
+  s += `<line x1="${X(320e3)}" y1="${haut - 6}" x2="${X(320e3)}" y2="${haut + pas * E.length}" stroke="var(--warn)" stroke-width="2"/>`;
+  const ok = Math.abs(max - M.couche_int8) < 1;
+  s += `<text x="0" y="${haut + pas * E.length + 44}" font-size="12.5" fill="${ok ? 'var(--ok)' : 'var(--warn)'}">Computed peak ${nf(max / 1e6, 1)} MB · measured peak (mcu.json, ${esc(M.couche)}) ${nf(M.couche_int8 / 1e6, 1)} MB · ${ok ? 'identical' : 'different'}</text>`;
+  svg.innerHTML = s;
+  document.getElementById('chiffres-mem').innerHTML = [
+    [nf(M.flash_int8 / 1e6, 2) + ' MB', `int8 weights of the ${a.nom} (flash)`],
+    [nf(M.couche_int8 / 1e6, 1) + ' MB', 'int8 working-memory peak'],
+    [nf(M.couche_int8 / 320e3, 0) + '×', 'the SRAM of an STM32F746 (320 kB)'],
+    [nf(M.gmacs, 1) + ' GMACs', `of which DPT head ${nf(100 * M.gmacs_dpt / M.gmacs, 0)} %`],
+    [nf(M.travail_fp32 / 1e6, 0) + ' MB', 'FP32 working memory measured on GPU'],
+  ].map(([v, t]) => `<div class="chiffre"><b>${v}</b><span>${t}</span></div>`).join('');
+}
+lierBascule('data-mem', dessineMem);
+dessineMem('m337');
+
+/* ---------- Têtes réduites du 500 k (mesuré) */
+(function () {
+  const svg = document.getElementById('svg-tetes');
+  const L = [['scales 1-2-4-8', DATA.mcu.k500_e1248], ['scales 2-4-8', DATA.mcu.k500_e248], ['scales 4-8 (quarter)', DATA.mcu.k500_e48]];
+  const xa = 170, la = 300, xb = 620, lb = 300;
+  let s = `<text x="${xa}" y="20" font-size="13" font-weight="650" fill="currentColor">int8 peak (MB)</text><text x="${xb}" y="20" font-size="13" font-weight="650" fill="currentColor">Compute (GMACs, two views)</text>`;
+  L.forEach(([nom, m], i) => {
+    const y = 44 + i * 62;
+    s += `<text x="${xa - 12}" y="${y + 16}" font-size="12.5" text-anchor="end" fill="currentColor">${nom}</text>`;
+    const wa = m.couche_int8 / 60e6 * la, wb = m.gmacs / 28 * lb;
+    s += `<rect x="${xa}" y="${y}" width="${wa.toFixed(1)}" height="22" rx="3" fill="var(--warn)" opacity=".75"/><text x="${xa + wa + 6}" y="${y + 16}" font-size="12" fill="currentColor">${nf(m.couche_int8 / 1e6, 1)}</text>`;
+    s += `<text x="${xa}" y="${y + 40}" font-size="10.5" fill="var(--muted)">${esc(m.couche)}</text>`;
+    s += `<rect x="${xb}" y="${y}" width="${wb.toFixed(1)}" height="22" rx="3" fill="var(--accent)" opacity=".75"/><text x="${xb + wb + 6}" y="${y + 16}" font-size="12" fill="currentColor">${nf(m.gmacs, 1)}</text>`;
+  });
+  svg.innerHTML = s;
+})();
+
+/* ---------- Chiffres du texte (attribut data-n="chemin|format") recalculés depuis DATA */
+function resoudre(chemin) {
+  let o = DATA, reste = chemin;
+  while (reste) {
+    if (o == null || typeof o !== 'object') return undefined;
+    const cle = Object.keys(o).filter(k => reste === k || reste.startsWith(k + '.')).sort((a, b) => b.length - a.length)[0];
+    if (cle === undefined) return undefined;
+    o = o[cle];
+    reste = reste.slice(cle.length + 1);
+  }
+  return o;
+}
+document.querySelectorAll('[data-n]').forEach(el => {
+  const [chemin, fmt] = el.dataset.n.split('|');
+  const d = resoudre(chemin);
+  if (!d) return;
+  const v = fmt === 'p3' ? (d.a3 == null ? null : 100 * d.a3 / d.paires)
+          : fmt === 'p1' ? (d.a1 == null ? d.pct1 : 100 * d.a1 / d.paires)
+          : d[fmt];
+  if (v != null) el.textContent = nf(v, fmt === 'p3' || fmt === 'p1' ? 1 : 2);
+});
+
+/* ---------- Les trois modèles */
+tableau('tab-trois-m8', [
+  ['WARG teacher 305 M', 'no BatchNorm', 'm8.prof'],
+  ['1 M published, epoch 2', 'stored averages', 'm8.m1_mem'],
+  ['3.37 M published, epoch 5', 'stored averages', 'm8.m337_mem'],
+  ['3.37 M fine-tuned, frozen BN + lighting + mask, epoch 3', 'frozen', 'm8.m337_mask'],
+]);
+tableau('tab-trois-m7', [
+  ['WARG teacher 305 M', 'without BatchNorm, epoch 7', 'm7.prof'],
+  ['1 M published, epoch 2', 'stored averages', 'm7.m1_mem'],
+  ['3.37 M published, epoch 5', 'stored averages', 'm7.m337_mem'],
+  ['3.37 M fine-tuned, frozen BN + lighting + mask, epoch 3', 'frozen', 'm7.m337_mask'],
+]);
+const CONDS8 = [['aucune', 'Normal'], ['gain0.5', '2× darker'], ['gain1.5', '1.5× brighter'],
+                ['flou7', 'Strong blur'], ['masque25', 'Central mask'], ['bandes', 'Two bands']];
+(function () {
+  const L = [['WARG teacher 305 M', 'prof'], ['3.37 M published', 'm337'], ['1 M published', 'm1'],
+             ['3.37 M fine-tuned, frozen BN + lighting + mask', 'm337_mask']];
+  const tete = '<thead><tr><th>Model</th>' + CONDS8.map(c => `<th>${c[1]}</th>`).join('') + '</tr></thead>';
+  const corps = L.map(([nom, k]) => `<tr${k === 'prof' ? ' class="prof"' : ''}><td>${nom}</td>` + CONDS8.map(([c]) => {
+    const d = DATA.r8[k] && DATA.r8[k][c];
+    if (!d) return '<td class="na">not measured</td>';
+    const t = `median ${nf(d.med)} m, mean ${nf(d.moy)} m, P95 ${nf(d.p95)} m, under 1 m ${nf(100 * d.a1 / d.paires, 1)} %`;
+    return `<td title="${t}">${nf(100 * d.a3 / d.paires, 1)}<span class="regime">&lt;1 m ${nf(100 * d.a1 / d.paires, 1)}</span></td>`;
+  }).join('') + '</tr>').join('');
+  document.getElementById('tab-trois-lum').innerHTML = `<table>${tete}<tbody>${corps}</tbody></table>`;
+})();
+
+/* ---------- Têtes réduites : chaque ligne avec son comparateur */
+tableau('tab-echelles', [
+  ['WARG teacher 305 M', 'no BatchNorm', 'm8.prof'],
+  ['1 M published, strides 1-2-4-8', 'baseline for the next two rows', 'm8.m1_mem'],
+  ['1 M, strides 4-8', 'Normal BatchNorm', 'm8.m1_e48'],
+  ['1 M fine-tuned, frozen BN + lighting, strides 1-2-4-8', 'baseline for the next row', 'm8.m1_aff'],
+  ['1 M, strides 2-4-8, frozen BN + lighting', 'trained this way from the start, 8 epochs', 'm8.m1_e248'],
+  ['500 k, strides 1-2-4-8, frozen BN', 'baseline for the next two rows', 'm8.k500_fige'],
+  ['500 k, strides 2-4-8, frozen BN', '', 'm8.k500_e248'],
+  ['500 k, strides 4-8, frozen BN', '', 'm8.k500_e48'],
+]);
+document.querySelector('#tab-echelles').insertAdjacentHTML('afterend', '<p class="note">Moon_8, 1 346 pairs. Differences under 3 m: 1 M strides 4-8 −15.0 points; 1 M strides 2-4-8 −9.0 points vs the published one, −4.7 vs the fine-tuned one; 500 k strides 2-4-8 +5.6 points, strides 4-8 −0.5 point.</p>');
+
+/* ---------- Résolutions */
+(function () {
+  const H = DATA.hist;
+  document.getElementById('tab-resolutions').innerHTML = '<table><thead><tr><th>Image</th><th class="g">What was tried</th><th class="g">Result</th><th class="g">Source (essais-distillation/)</th></tr></thead><tbody>' +
+    H.map(h => `<tr><td>${h.px} px</td><td class="g">${esc(h.quoi)}</td><td class="g">${esc(h.res)}</td><td class="g"><code>${esc(h.src)}</code></td></tr>`).join('') + '</tbody></table>';
+  const svg = document.getElementById('svg-resolutions');
+  const base = 250, echelle = 200 / 1024;
+  let x = 45, s = '';
+  H.forEach(h => {
+    const c = h.px * echelle;
+    const garde = h.px === 1024;
+    s += `<rect x="${x}" y="${base - c}" width="${c}" height="${c}" rx="2" fill="${garde ? 'var(--accent-soft)' : 'var(--surface)'}" stroke="${garde ? 'var(--accent)' : 'var(--line)'}" stroke-width="${garde ? 2 : 1.2}"/>`;
+    s += `<text x="${x + c / 2}" y="${base + 20}" font-size="13" font-weight="650" text-anchor="middle" fill="currentColor">${h.px} px</text>`;
+    s += `<text x="${x + c / 2}" y="${base + 38}" font-size="11" text-anchor="middle" fill="var(--muted)">× ${nf((h.px / 256) ** 2, h.px % 256 ? 2 : 0)} of 256 px</text>`;
+    x += Math.max(c, 70) + 26;
+  });
+  s += `<text x="20" y="22" font-size="12.5" fill="var(--muted)">relative area = relative memory and compute; in blue, the size kept</text>`;
+  svg.innerHTML = s;
+})();
+
+/* ---------- Grille de recherche */
+(function () {
+  const G = DATA.grilles;
+  const tete = '<thead><tr><th>Grid</th><th>Candidates</th><th>Spacing</th><th>Median (m)</th><th>Mean (m)</th><th>P95 (m)</th><th>% &lt; 3 m</th><th>% ≤ 1 m</th></tr></thead>';
+  const corps = Object.keys(G).sort((a, b) => a - b).map(n => {
+    const d = G[n], k = +n;
+    return `<tr${k === 256 ? ' class="prof"' : ''}><td>${k} × ${k}${k === 256 ? '<span class="regime">test setting</span>' : ''}</td><td>${ni(k * k)}</td><td>${nf(100 / (k - 1), 2)} m</td><td>${nf(d.med)}</td><td>${nf(d.moy)}</td><td>${nf(d.p95)}</td><td>${nf(100 * d.a3 / d.paires, 1)} %</td><td>${nf(100 * d.a1 / d.paires, 1)} %</td></tr>`;
+  }).join('');
+  document.getElementById('tab-grille').innerHTML = `<table>${tete}<tbody>${corps}</tbody></table>`;
+  document.querySelector('#tab-grille').insertAdjacentHTML('afterend', '<p class="note">WARG teacher 305 M, 48 pairs of Moon_7, 1 024 px image: only the grid changes (<code>comparaison-mcu-warg/grilles.json</code>). Spacing = 100 m / (n − 1).</p>');
+
+  const svg = document.getElementById('svg-grille');
+  let s = '';
+  // Test : carré de 100 m, 256 × 256 candidats dessinés à 1 sur 16.
+  const x0 = 40, y0 = 50, cote = 260;
+  s += `<text x="${x0}" y="28" font-size="13" font-weight="650" fill="currentColor">Test and validation: 256 × 256 over ± 50 m</text>`;
+  s += `<rect x="${x0}" y="${y0}" width="${cote}" height="${cote}" fill="var(--surface)" stroke="var(--line)"/>`;
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++)
+    s += `<circle cx="${x0 + (i + .5) * cote / 16}" cy="${y0 + (j + .5) * cote / 16}" r="1.6" fill="var(--muted)"/>`;
+  const cx = x0 + cote / 2, cy = y0 + cote / 2;
+  s += `<path d="M${cx - 7},${cy} L${cx + 7},${cy} M${cx},${cy - 7} L${cx},${cy + 7}" stroke="var(--accent)" stroke-width="2.4"/>`;
+  s += `<text x="${cx + 10}" y="${cy - 8}" font-size="11.5" fill="var(--accent)">initial estimate</text>`;
+  const vx = cx + 0.31 * cote, vy = cy - 0.22 * cote;
+  s += `<circle cx="${vx}" cy="${vy}" r="5" fill="var(--warn)"/><text x="${vx + 8}" y="${vy + 4}" font-size="11.5" fill="var(--warn)">true position</text>`;
+  s += `<text x="${x0}" y="${y0 + cote + 20}" font-size="11.5" fill="var(--muted)">100 m per side · 65 536 candidates · spaced 0.39 m apart</text>`;
+  // Entraînement : 4 carrés de rayon 8 × pas, centrés sur la vraie position.
+  const x1 = 480, cx2 = x1 + 300, cy2 = y0 + cote / 2, k = 1.95;
+  s += `<text x="${x1}" y="28" font-size="13" font-weight="650" fill="currentColor">Training: 4 grids of 32 × 32, one per stride</text>`;
+  [8, 4, 2, 1].forEach((pas, i) => {
+    const r = 8 * pas * k;
+    s += `<rect x="${cx2 - r}" y="${cy2 - r}" width="${2 * r}" height="${2 * r}" fill="none" stroke="${['var(--muted)', 'var(--line)', 'var(--accent)', 'var(--ok)'][i]}" stroke-width="1.5" stroke-dasharray="${i === 0 ? '4 4' : ''}"/>`;
+    s += `<line x1="${x1 + 2}" y1="${y0 + 26 + i * 22}" x2="${x1 + 22}" y2="${y0 + 26 + i * 22}" stroke="${['var(--muted)', 'var(--line)', 'var(--accent)', 'var(--ok)'][i]}" stroke-width="2.5" stroke-dasharray="${i === 0 ? '4 4' : ''}"/><text x="${x1 + 28}" y="${y0 + 30 + i * 22}" font-size="11.5" fill="currentColor">stride ${pas}: ± ${8 * pas} m</text>`;
+  });
+  for (let i = 0; i < 32; i += 3) for (let j = 0; j < 32; j += 3) {
+    const r = 8 * k;
+    s += `<circle cx="${cx2 - r + i * 2 * r / 31}" cy="${cy2 - r + j * 2 * r / 31}" r="0.9" fill="var(--ok)"/>`;
+  }
+  s += `<circle cx="${cx2}" cy="${cy2}" r="5" fill="var(--warn)"/>`;
+  s += `<text x="${x1}" y="${y0 + cote + 20}" font-size="11.5" fill="var(--muted)">centred on the true position (red dot)</text>`;
+  s += `<text x="${x1}" y="${y0 + cote + 36}" font-size="11.5" fill="var(--muted)">4 × 1 024 + 1 = 4 097 candidates</text>`;
+  svg.innerHTML = s;
+})();
+
+/* ---------- Pas de la tête (1 M, image 1 024 px) */
+(function () {
+  const P = [1, 2, 4, 8, 16], canaux = ARCH.m1.dpt;
+  const tete = '<thead><tr><th>Stride</th><th>Map (cells)</th><th>One cell covers</th><th>One 1 M map in int8</th><th>Rover nodes</th><th>Training grid</th><th class="g">Used by WARG</th></tr></thead>';
+  const corps = P.map(p => {
+    const c = 1024 / p;
+    return `<tr${p === 16 ? ' style="color:var(--muted)"' : ''}><td>${p}</td><td>${c} × ${c}</td><td>${p} × ${p} px</td><td>${nf(canaux * c * c / 1e6, 2)} MB</td><td>${p === 16 ? '—' : 64}</td><td>${p === 16 ? '—' : `± ${8 * p} m, spacing ${nf(16 * p / 31, 2)} m`}</td><td class="g">${p === 16 ? 'no: computed, never read' : 'yes'}</td></tr>`;
+  }).join('');
+  document.getElementById('tab-pas').innerHTML = `<table>${tete}<tbody>${corps}</tbody></table>`;
+  const svg = document.getElementById('svg-pas');
+  const base = 280, e = 230 / 1024;
+  let x = 20, s = '';
+  P.forEach(p => {
+    const c = Math.max(1024 / p * e, 4);
+    s += `<rect x="${x}" y="${base - c}" width="${c}" height="${c}" fill="${p === 1 ? 'var(--warn-soft)' : p === 16 ? 'var(--code-bg)' : 'var(--accent-soft)'}" stroke="${p === 1 ? 'var(--warn)' : p === 16 ? 'var(--line)' : 'var(--accent)'}" stroke-width="1.5" stroke-dasharray="${p === 16 ? '3 3' : ''}"/>`;
+    const lx = x + Math.max(c, 60) / 2;
+    s += `<text x="${lx}" y="${base + 20}" font-size="13" font-weight="650" text-anchor="middle" fill="currentColor">stride ${p}</text>`;
+    s += `<text x="${lx}" y="${base - c - 10}" font-size="11.5" text-anchor="middle" fill="var(--muted)">${1024 / p}² · ${nf(canaux * (1024 / p) ** 2 / 1e6, 1)} MB</text>`;
+    x += Math.max(c, 60) + 34;
+  });
+  s += `<text x="20" y="20" font-size="12.5" fill="var(--muted)">1 M (${canaux} channels), one map in int8; the last layer reads and writes a map at stride 1, hence 2 × 41.9 = 84 MB</text>`;
+  svg.innerHTML = s;
+})();
+
+/* ---------- Carte du code */
+(function () {
+  const C = [
+    ['Size table', 'chercher_mcu_warg.py:32-53'],
+    ['CNN encoder (EncodeurMCU), input normalized 80-85', 'chercher_mcu_warg.py:57-101'],
+    ['Inverted block, convolution + BN + ReLU', 'distiller_tinymoon.py:45-65, 17-23'],
+    ['Partial DPT head (--echelles)', 'chercher_mcu_warg.py:104-142'],
+    ['New heads for narrow students', 'chercher_mcu_warg.py:145-161'],
+    ['Student = subclass of WARG', 'chercher_mcu_warg.py:164-198'],
+    ['Copy of the first channels', 'chercher_mcu_warg.py:201-221'],
+    ['Resume from weights (--poids-initiaux)', 'chercher_mcu_warg.py:224-226, 521-524'],
+    ['Scores of the common scales', 'chercher_mcu_warg.py:229-240'],
+    ['BN recomputation', 'chercher_mcu_warg.py:243-267 ; recalibrer_bn_modeles.py:32-41'],
+    ['Frozen BN', 'chercher_mcu_warg.py:270-277, 525-532, 550-551'],
+    ['Map loss (cosine)', 'chercher_mcu_warg.py:330-339'],
+    ['Targets of the 3.37 M teacher', 'chercher_mcu_warg.py:342-357'],
+    ['Score loss (KL, T)', 'chercher_mcu_warg.py:360-366'],
+    ['Random lighting', 'chercher_mcu_warg.py:369-382'],
+    ['Black rectangle (--occultation)', 'chercher_mcu_warg.py:385-400'],
+    ['Perturbed view of the student', 'chercher_mcu_warg.py:403-412'],
+    ['Losses of a mini-batch', 'chercher_mcu_warg.py:415-443'],
+    ['Evaluation Moon_7 / Moon_8', 'chercher_mcu_warg.py:446-466'],
+    ['Selection and stopping', 'chercher_mcu_warg.py:481-493, 596-613'],
+    ['Training loop', 'chercher_mcu_warg.py:496-618'],
+    ['Command-line options', 'chercher_mcu_warg.py:621-717'],
+    ['Datasets, ± 50 m offset outside training', 'chercher_mcu_warg.py:814-820'],
+    ['Loading the 305 M teacher', 'distiller_tinymoon.py:161-184'],
+    ['Scene split, 4 pairs set aside', 'entrainer_eleves.py:31-38, 100-122'],
+    ['Search in blocks of 2 048', 'mesurer_mcu_warg.py:236-262 ; optimiser_warg.py:46-95'],
+    ['Microcontroller profile', 'profiler_mcu.py:32-82'],
+    ['Robustness, conditions and BN regimes', 'evaluer_robustesse.py:17-38, 80-89'],
+    ['Lighting and masks on Moon_7 and Moon_8', 'evaluer_eclairage.py'],
+    ['Summary injected into this page', 'recap_resultats.py'],
+    ['Tests (22 functions, counted, not rerun here)', 'test_chercher_mcu_warg.py'],
+    ['Code history, one commit per problem', 'historique/ (git), historique/JOURNAL.md'],
+    ['WARG: model, grids, loss', 'warg/models/warg/warg.py:18-233 (training grid 131-149, test 179-206)'],
+    ['WARG: DPT head (BatchNorm not created: 42-44, 127-137, 168)', 'warg/models/warg/dpt.py:162-293'],
+    ['WARG: node generator (strides read 84-86)', 'warg/models/warg/graph_generator.py'],
+    ['WARG: matcher', 'warg/models/warg/graph_matcher.py:77-131'],
+    ['WARG: data, augmentation', 'warg/utils/dataset.py:85-233 ; warg/utils/augment.py:5-30'],
+    ['DINOv3-L: LayerNorm', 'warg-project/dinov3/source/dinov3/hub/backbones.py:357'],
+  ];
+  document.getElementById('carte-code').innerHTML = C.map(([a, b]) => `<tr><td>${a}</td><td class="g"><span class="loc">${esc(b)}</span></td></tr>`).join('');
+})();
+
+</script>
 
 <footer class="mention-stockage" style="margin:2em 1em 1em;font-size:.85em;opacity:.75"><p>No cookies or trackers; the chosen language is kept in the browser's local storage.</p></footer><script defer src="../assets/langue.js"></script></body>
 </html>
