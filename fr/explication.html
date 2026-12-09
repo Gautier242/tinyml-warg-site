@@ -128,6 +128,7 @@ ul.serre { margin: 0 0 14px; padding-left: 22px; } ul.serre li { margin-bottom: 
     <li><a href="#tinynas-etape1">2 quinquies · Étude TinyNAS (étapes 1 et 2)</a></li>
     <li><a href="#bloc-inverse">2 sexies · Le bloc inversé, pourquoi</a></li>
     <li><a href="#pertes-schema">2 septies · Pertes, arrêt, schéma par étape</a></li>
+    <li><a href="#macs-pic">2 octies · Lignes MAC et pic d'activation</a></li>
     <li><a href="#reduction">3 · D'où vient la réduction</a></li>
     <li><a href="#fiche-337">4a · Fiche du 3,37 M</a></li>
     <li><a href="#fiche-1m">4b · Fiche du 1 M</a></li>
@@ -1276,6 +1277,75 @@ Toujours avec une seule graine.</li>
 <p class="note">Écrit le 9 décembre 2026. Code relu le même jour : <code>chercher_mcu_warg.py</code> actuel et ses versions <code>15bbc3d</code> (run B) et <code>9a9c28d</code> (run B'), <code>warg.py</code>, <code>graph_matcher.py</code>, <code>bev_transform.py</code>. Chiffres tirés des <code>bilan.json</code>. Aucun entraînement lancé.</p>
 </section>
 <!-- P9:FIN -->
+<!-- MACS-PIC:DEBUT -->
+<section id="macs-pic">
+  <p class="eyebrow">2 octies · 9 décembre 2026</p>
+  <h2>Pourquoi les lignes MAC et pic d'activation dans le tableau du poster</h2>
+<div class="verdict lecture">
+<p><b>En quatre phrases.</b></p>
+<ol class="serre">
+<li><b>Le tableau donnait la taille et la vitesse, pas le travail.</b> Le nombre de paramètres dit combien de poids il faut stocker. La latence dépend de la carte graphique. Le nombre de <b>MAC</b> compte les opérations de calcul, quel que soit le matériel.</li>
+<li><b>Sur microcontrôleur, la mémoire vive bloque avant le calcul.</b> Le <b>pic d'activation int8</b> est la plus grande quantité de valeurs intermédiaires qu'il faut garder en mémoire vive (SRAM) en même temps. Le cours en fait la contrainte principale de MCUNet.</li>
+<li><b>Les élèves sont mesurés, le professeur est calculé.</b> Pour les élèves, des crochets comptent les opérations pendant un vrai passage du modèle. Pour le professeur, le total vient d'une formule écrite à partir des formes de DINOv3-L. Il n'a pas été vérifié par un vrai passage.</li>
+<li><b>Ce que disent les chiffres.</b> Le 758 k fait 99,1 fois moins de calcul que le professeur. Mais son pic d'activation reste de 75,5 Mo, environ 236 fois les 320 ko de SRAM du microcontrôleur du cours. Aucun des quatre modèles ne tient donc sur ce microcontrôleur.</li>
+</ol>
+</div>
+
+<h3>1. Un MAC, c'est quoi ?</h3>
+<div class="lecture">
+<p>MAC veut dire <i>multiply-accumulate</i>, « multiplier puis ajouter ». C'est l'opération de base d'un réseau de neurones : on prend une entrée x, on la multiplie par un poids w, et on ajoute le résultat à un total (a ← a + w × x). Une couche n'est faite presque que de ça.</p>
+<p>Un MAC contient deux opérations sur des nombres à virgule : une multiplication et une addition. On écrit donc <b>1 MAC = 2 FLOPs</b> (<i>floating-point operations</i>). Certains articles comptent en FLOPs : il faut diviser par 2 pour comparer à nos chiffres.</p>
+<p>Le cours donne le nombre de MAC de chaque type de couche, pour une image (<i>batch size</i> 1) (<span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 6">Lec07-Neural-Architecture-Search-I, p. 6</span>, Lec07, slides « Recap: Primitive Operations »). Pour une convolution, chaque valeur de sortie demande (canaux d'entrée × hauteur du noyau × largeur du noyau) MAC. Pour une couche linéaire, chaque sortie demande autant de MAC qu'il y a d'entrées.</p>
+<p><b>Exemple.</b> Une convolution 1×1 qui passe de 64 à 64 canaux sur une image de 1 024 × 1 024 pixels fait 64 × 64 × 1 024 × 1 024 = 4,29 milliards de MAC (GMAC). Les grandes images coûtent cher : c'est pourquoi la tête DPT, qui travaille à pleine résolution, fait 86 % du calcul du 3,37 M.</p>
+</div>
+
+<h3>2. Pourquoi compter par paire d'images ?</h3>
+<div class="lecture">
+<p>WARG ne regarde jamais une image seule. Pour localiser le rover, il compare <b>deux images</b> : la vue de la caméra du rover et la carte satellite. Les deux passent dans l'encodeur, puis dans la tête et dans le générateur de graphe. Une localisation coûte donc le calcul d'une <b>paire</b>.</p>
+<p>Les lignes de latence et de débit du tableau sont déjà données « par paire ». Compter les MAC par paire garde la même unité dans toute la section « Compute · one image pair ». Le cours compte par image : ce choix vient du projet, pour que les lignes se lisent ensemble.</p>
+</div>
+
+<h3>3. Le pic d'activation int8, et pourquoi c'est la contrainte n° 1 sur microcontrôleur</h3>
+<div class="lecture">
+<p>Un microcontrôleur a deux mémoires. La <b>flash</b> garde le programme et les poids : elle est lue seulement, et elle est plus grande. La <b>SRAM</b> est la mémoire vive, où l'on écrit les résultats intermédiaires du calcul. Elle est toute petite : le cours prend 320 ko de SRAM et 1 Mo de flash (<span class="ref-cours" title="Lec10-MCUNet, p. 14">Lec10-MCUNet, p. 14</span>, Lec10, slide « TinyML is Challenging »).</p>
+<p>Les <b>activations</b> sont ces résultats intermédiaires : la sortie de chaque couche, qui sert d'entrée à la suivante. Pendant qu'une couche calcule, il faut garder en SRAM son entrée et sa sortie. Le cours en fait un modèle simple : SRAM d'une couche = activation d'entrée + activation de sortie ; ce qui compte, c'est la couche où ce total est le plus grand, le <b>pic</b>. Les poids ne sont pas comptés, car on peut les lire morceau par morceau depuis la flash (<span class="ref-cours" title="Lec10-MCUNet, p. 22">Lec10-MCUNet, p. 22</span>, Lec10, slide « Running CNNs on Microcontrollers »).</p>
+<p><b>int8</b> veut dire qu'on garde chaque valeur sur un octet (un entier de −128 à 127) au lieu de quatre en FP32. Le pic int8 en octets est donc le nombre de valeurs de l'entrée et de la sortie de la plus grosse couche.</p>
+<p>Chez nous, la plus grosse couche est <code>dpt.head_1.output_conv2.2</code>, la dernière convolution de la tête DPT, à pleine résolution. Sa sortie a 64 × 1 024 × 1 024 = 67 108 864 valeurs et son entrée 67 108 864. Avec un octet par valeur, cela fait 134,2 Mo pour le 3,37 M.</p>
+<p><b>Pourquoi c'est la contrainte n° 1.</b> Les poids du 758 k en int8 font 0,76 Mo : ils tiendraient presque dans 1 Mo de flash. Son pic d'activation, lui, est de 75,5 Mo, soit 236 fois la SRAM. Si le modèle tient en flash mais pas en SRAM, il ne tourne pas : le calcul peut être lent, la mémoire, elle, ne peut pas manquer. C'est le message du cours : MobileNetV2 réduit la taille du modèle mais pas le pic d'activation, et il faut réduire les deux (<span class="ref-cours" title="Lec10-MCUNet, p. 24">Lec10-MCUNet, p. 24</span>, Lec10, slide « Today's CNNs are Too Big for TinyML »).</p>
+<p>Le profileur range d'ailleurs les trois élèves dans la cible « Linux embarqué 512 Mo (Pi Zero 2) », jugée sur la mémoire seule. Pour descendre vers un microcontrôleur, il faudrait d'abord réduire la résolution de la tête DPT, pas les poids.</p>
+</div>
+
+<h3>4. Les valeurs, lues dans les JSON</h3>
+<div class="defile tableau"><table><thead><tr><th class=g>Modèle</th><th>Calcul (GMAC / paire)</th><th>Même chose en TFLOPs</th><th>Pic d'activation int8 (Mo)</th><th>Pic ÷ 320 ko de SRAM</th><th class=g>Plus grosse couche (sortie)</th><th class=g>Comment</th></tr></thead><tbody><tr><td class=g>WARG 305 M (professeur)</td><td>4 261,4</td><td>8,52</td><td>134,2</td><td>419</td><td class=g><code>dpt.head_1.output_conv2.2</code> (64, 1024, 1024)</td><td class=g><b>calculé</b> (analytique, attention comprise)</td></tr><tr><td class=g>3,37 M</td><td>141,3</td><td>0,28</td><td>134,2</td><td>419</td><td class=g><code>dpt.head_1.output_conv2.2</code> (64, 1024, 1024)</td><td class=g><b>mesuré</b> (crochets, un vrai passage avant)</td></tr><tr><td class=g>1 M (12 ép.)</td><td>53,6</td><td>0,11</td><td>83,9</td><td>262</td><td class=g><code>dpt.head_1.output_conv2.2</code> (40, 1024, 1024)</td><td class=g><b>mesuré</b> (crochets, un vrai passage avant)</td></tr><tr><td class=g>758 k + masque</td><td>43,0</td><td>0,09</td><td>75,5</td><td>236</td><td class=g><code>dpt.head_1.output_conv2.2</code> (36, 1024, 1024)</td><td class=g><b>mesuré</b> (crochets, un vrai passage avant)</td></tr></tbody></table></div>
+<p class="note">Valeurs écrites par le script de cette section, qui lit les mêmes fichiers que <code>make_poster_table_print.py</code> (tableau du poster) : <code>dossier-758k/figures/teacher-macs.json</code> pour le professeur, le <code>mcu.json</code> de chaque élève (<code>essais-distillation/…/mcu.json</code>, écrit par <code>profiler_mcu.py</code>). Mo = 10<sup>6</sup> octets, comme sur le poster. Images de 1 024 pixels.</p>
+
+<h3>5. Ce qui est mesuré, ce qui est calculé, et les limites</h3>
+<div class="lecture">
+<ul class="serre">
+<li><b>Élèves, mesurés.</b> <code>profiler_mcu.py</code> pose un crochet (<i>forward hook</i>) sur chaque couche à poids (convolution, convolution transposée, couche linéaire), puis fait passer une vraie paire de Moon_7 dans le modèle. À chaque couche, le crochet ajoute les MAC (formule du cours) et note la taille de l'entrée et de la sortie. Le pic est le plus grand total entrée + sortie.</li>
+<li><b>Professeur, calculé.</b> <code>macs_professeur.py</code> part des formes de DINOv3-L : 24 blocs, d = 1 024, N = 4 101 jetons par image. Un test vérifie que la formule redonne bien les 12 598 272 paramètres d'un bloc. Les couches à poids donnent 2 608,1 GMAC, comme les compteraient les crochets. Les produits de l'attention (Q × Kᵀ et A × V), qui n'ont pas de poids, ajoutent 1 653,3 GMAC, soit 39 % du total de 4 261,4 GMAC. La tête DPT et le générateur de graphe sont les mêmes que ceux du 3,37 M : leurs MAC et leur pic sont repris de son <code>mcu.json</code>. Un second test vérifie que la plus grosse couche du ViT reste plus petite que celle de la DPT : le pic du professeur est donc celui du 3,37 M.</li>
+<li><b>Limite 1 : le professeur n'a pas été vérifié par un vrai passage avec crochets.</b> Son total est une formule, juste si les formes sont justes. Cette vérification est courte, mais demande le GPU ; elle n'a pas été faite.</li>
+<li><b>Limite 2 : les crochets ne voient que les couches à poids.</b> Ils ne comptent pas les éventuels produits de matrices hors de ces couches, ni les additions des raccourcis, les activations et les mises à l'échelle. Les élèves n'ont pas d'attention : l'écart est faible, mais il n'est pas mesuré.</li>
+<li><b>Limite 3 : le pic est un modèle simplifié.</b> Le cours le dit lui-même : il ne compte pas les tampons temporaires ni la taille du programme. Les raccourcis, qui gardent une activation de plus en mémoire, ne sont pas comptés non plus. Le vrai pic serait plus haut.</li>
+<li><b>Limite 4 : l'int8 est supposé.</b> Le pic compte un octet par valeur. Le profileur l'écrit : « int8 non entraîné ; moteur C sans PyTorch ; cible jugée sur la mémoire seule ». La quantification int8 mesurée du <a href="#fp32-int8">chapitre 5</a> porte sur les poids et la vitesse, pas sur ce pic.</li>
+</ul>
+</div>
+
+<h3>6. D'où vient chaque choix</h3>
+<div class="defile tableau"><table><thead><tr><th>Choix</th><th class="g">Origine</th></tr></thead><tbody>
+<tr><td>Compter le calcul en MAC, formule par type de couche</td><td class="g">cours : <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 6">Lec07-Neural-Architecture-Search-I, p. 6</span> (Lec07, slide « Recap: Primitive Operations »)</td></tr>
+<tr><td>1 MAC = 2 FLOPs</td><td class="g">autre littérature (convention courante) ; rien trouvé dans les slides du dossier (Lec01 et Lec02 n'y sont pas)</td></tr>
+<tr><td>Compter par paire d'images</td><td class="g">projet : même unité que la latence et le débit du tableau ; le cours compte par image</td></tr>
+<tr><td>SRAM d'une couche = entrée + sortie, on garde le pic</td><td class="g">cours : <span class="ref-cours" title="Lec10-MCUNet, p. 22">Lec10-MCUNet, p. 22</span> (Lec10, slide « Running CNNs on Microcontrollers »)</td></tr>
+<tr><td>Le pic d'activation est la contrainte n° 1, avant la taille du modèle</td><td class="g">cours : <span class="ref-cours" title="Lec10-MCUNet, p. 24">Lec10-MCUNet, p. 24</span> (Lec10, slide « Today's CNNs are Too Big for TinyML »)</td></tr>
+<tr><td>320 ko de SRAM comme repère</td><td class="g">cours : <span class="ref-cours" title="Lec10-MCUNet, p. 14">Lec10-MCUNet, p. 14</span> (Lec10, slide « TinyML is Challenging »)</td></tr>
+<tr><td>Compter l'attention du professeur</td><td class="g">rien trouvé : choix du projet, pour ne pas sous-estimer le professeur</td></tr>
+<tr><td>Pas d'autre ligne ajoutée</td><td class="g">cours : stockage, latence et énergie (<span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 2">Lec07-Neural-Architecture-Search-I, p. 2</span> (Lec07, slide « Trade-off Between Efficiency and Accuracy »)) sont déjà dans le tableau</td></tr>
+<tr><td>Les valeurs elles-mêmes</td><td class="g">mesure (élèves) et calcul (professeur), lus dans les JSON</td></tr>
+</tbody></table></div>
+<p class="note">Écrit le 9 décembre 2026 par <code>historique/ajout_macs_pic_9dec.py</code>, qui relit les JSON ci-dessus à chaque exécution. Code relu le même jour : <code>profiler_mcu.py</code>, <code>macs_professeur.py</code>, <code>make_poster_table_print.py</code>. Titres des slides vérifiés dans les PDF. Aucun calcul lancé.</p>
+</section>
+<!-- MACS-PIC:FIN -->
 
 <section id="reduction">
   <p class="eyebrow">3 · Taille</p>
