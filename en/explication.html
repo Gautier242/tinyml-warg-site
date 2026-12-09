@@ -1393,7 +1393,7 @@ Always with a single seed.</li>
 <ul class="serre">
 <li><b>18:08: start on the laptop</b>, in <code>distillation-trials/tinynas-2w-long/</code>. Measured: 500 batches in 7 min 26 s, i.e. 0.9 s per batch. A supernetwork epoch has 1 115 batches, so about 17 min of training per epoch, before evaluation even starts (calculation: 1 115 × 0.9 s).</li>
 <li><b>From 18:16 to 18:38: run frozen</b>. Measured: the laptop going to sleep stopped it for 22 min.</li>
-<li><b>18:44: fresh start on Engaging</b>, on an L40S GPU. Measured at startup: about 100 batches per minute, i.e. about 0.6 s per batch. The short run, on the same GPU type, had measured 578 s of training and 174 s of evaluation on Moon_7 and Moon_8 per epoch (12.5 min), i.e. 0.52 s per batch. Engaging is therefore 1.5 to 1.7 times faster than the laptop, depending on which measurement is used (calculation: 0.9 ÷ 0.6 and 0.9 ÷ 0.52).</li>
+<li><b>18:44: fresh start on Engaging</b>, on an L40S GPU. Measured on epoch 1: 575 s of training for 1 115 batches, i.e. 0.52 s per batch, then 189 s of evaluation on Moon_7 and Moon_8, i.e. 764 s per epoch (12.7 min). For training, Engaging is therefore <b>1.7 times faster</b> than the laptop (calculation: 0.892 ÷ 0.516; 446 s for 500 batches locally). Evaluation was never measured locally: the ratio covers training only.</li>
 <li><b>Why start over.</b> The laptop run was stopped at batch 900 of 1 115 in epoch 1. It was not resumed from its checkpoint: resuming on a different machine had never been tested. So the run restarted from scratch on Engaging; those 900 batches were lost, about 13 min of compute (calculation: 900 × 0.9 s).</li>
 </ul>
 <p>The results of the long run are <b>not known yet</b>: they will be added here.</p>
