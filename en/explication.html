@@ -481,7 +481,8 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 <p><b>The search finds a good candidate on Moon_6.</b> The winner (973 118 parameters) gets on 200 pairs of Moon_6: median 0.30 m, mean 1.06 m, P95 0.85 m, 98.0% under 3 m, 95.5% at 1 m or less. Moon_7 and Moon_8: <b>not measured</b> for this candidate before fine-tuning.</p>
 <p><b>The collapse comes during fine-tuning.</b> From epoch 1 of fine-tuning, the P95 Moon_7 is 26.64 m, then 81.60 m at epoch 3. So it is not a lack of super-net epochs.</p>
 </div>
-<div class="defile tableau"><table><thead><tr><th class=g rowspan="2">Model or step</th><th colspan="5">Moon_7 (validation, 1 625 pairs)</th><th colspan="5">Moon_8 (test, 1 346 pairs, exploratory)</th></tr><tr><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th></tr></thead><tbody><tr><td class=g>Teacher WARG 305 M (epoch 7)</td><td>0.19 m</td><td>0.34 m</td><td>0.40 m</td><td>99.8%</td><td>99.8%</td><td>0.28 m</td><td>0.74 m</td><td>0.75 m</td><td>99.1%</td><td>97.3%</td></tr><tr><td class=g>Reference: hand-made 1 M (1 005 150 parameters), distilled 5 epochs, epoch 4 (Moon_8: final test of that epoch)</td><td>0.22 m</td><td>0.42 m</td><td>0.52 m</td><td>99.7%</td><td>99.6%</td><td>0.32 m</td><td>2.23 m</td><td>1.44 m</td><td>96.4%</td><td>93.5%</td></tr><tr><td class=g>2a · super-net, epoch 1 (full network): largest sub-network, <b>diagnostic</b></td><td>0.37 m</td><td>11.75 m</td><td>60.73 m</td><td>74.6%</td><td>73.4%</td><td>0.44 m</td><td>13.59 m</td><td>70.09 m</td><td>71.0%</td><td>68.6%</td></tr><tr><td class=g>2a · super-net, epoch 2 (full network): largest sub-network, <b>diagnostic</b></td><td>0.23 m</td><td>2.79 m</td><td>25.29 m</td><td>94.2%</td><td>94.0%</td><td>0.41 m</td><td>4.67 m</td><td>34.77 m</td><td>89.0%</td><td>81.6%</td></tr><tr><td class=g>2a · super-net, epoch 3 (elastic kernel): largest sub-network, <b>diagnostic</b></td><td>0.23 m</td><td>2.17 m</td><td>0.71 m</td><td>95.6%</td><td>95.5%</td><td>0.39 m</td><td>4.44 m</td><td>34.47 m</td><td>91.1%</td><td>87.7%</td></tr><tr><td class=g>2a · super-net, epoch 4 (elastic number of blocks): largest sub-network, <b>diagnostic</b></td><td>0.21 m</td><td>0.29 m</td><td>0.51 m</td><td>99.8%</td><td>99.8%</td><td>0.36 m</td><td>2.91 m</td><td>2.99 m</td><td>95.0%</td><td>91.4%</td></tr><tr><td class=g>2a · super-net, epoch 5 (elastic expansion): largest sub-network, <b>diagnostic</b></td><td>0.21 m</td><td>0.26 m</td><td>0.52 m</td><td>99.9%</td><td>99.9%</td><td>0.36 m</td><td>2.62 m</td><td>3.62 m</td><td>94.8%</td><td>92.1%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 1</td><td>0.21 m</td><td>2.72 m</td><td>26.64 m</td><td>94.5%</td><td>94.4%</td><td>0.34 m</td><td>3.97 m</td><td>32.96 m</td><td>93.2%</td><td>90.9%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 2</td><td>0.27 m</td><td>5.90 m</td><td>60.47 m</td><td>90.6%</td><td>90.0%</td><td>0.31 m</td><td>6.30 m</td><td>60.01 m</td><td>89.9%</td><td>88.6%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 3</td><td>0.42 m</td><td>24.73 m</td><td>81.60 m</td><td>56.0%</td><td>55.8%</td><td>0.51 m</td><td>23.57 m</td><td>84.97 m</td><td>61.0%</td><td>60.0%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 4</td><td>0.33 m</td><td>15.47 m</td><td>75.34 m</td><td>73.6%</td><td>72.4%</td><td>0.38 m</td><td>12.31 m</td><td>74.04 m</td><td>79.3%</td><td>77.0%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 5</td><td>0.25 m</td><td>5.68 m</td><td>52.79 m</td><td>91.0%</td><td>90.7%</td><td>0.31 m</td><td>7.17 m</td><td>62.97 m</td><td>88.3%</td><td>87.2%</td></tr></tbody></table></div>
+<div class="defile tableau"><table><thead><tr><th class=g rowspan="2">Model or step</th><th rowspan="2">Parameters</th><th rowspan="2">File size (MB)</th><th rowspan="2">MACs (GMAC, 1 024 px, two passes)</th><th colspan="5">Moon_7 (validation, 1 625 pairs)</th><th colspan="5">Moon_8 (test, 1 346 pairs, exploratory)</th></tr><tr><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th></tr></thead><tbody><tr><td class=g>Teacher WARG 305 M (epoch 7)</td><td>304 712 386</td><td>1 219 (WARG 6.3 + DINOv3 1 213)</td><td>not available</td><td>0.19 m</td><td>0.34 m</td><td>0.40 m</td><td>99.8%</td><td>99.8%</td><td>0.28 m</td><td>0.74 m</td><td>0.75 m</td><td>99.1%</td><td>97.3%</td></tr><tr><td class=g>Reference: hand-made 1 M (1 005 150 parameters), distilled 5 epochs, epoch 4 (Moon_8: final test of that epoch)</td><td>1 005 150</td><td>4.13</td><td>53.6</td><td>0.22 m</td><td>0.42 m</td><td>0.52 m</td><td>99.7%</td><td>99.6%</td><td>0.32 m</td><td>2.23 m</td><td>1.44 m</td><td>96.4%</td><td>93.5%</td></tr><tr><td class=g>2a · super-net, epoch 1 (full network): largest sub-network, <b>diagnostic</b></td><td>1 700 398</td><td>7.01</td><td>59.8</td><td>0.37 m</td><td>11.75 m</td><td>60.73 m</td><td>74.6%</td><td>73.4%</td><td>0.44 m</td><td>13.59 m</td><td>70.09 m</td><td>71.0%</td><td>68.6%</td></tr><tr><td class=g>2a · super-net, epoch 2 (full network): largest sub-network, <b>diagnostic</b></td><td>1 700 398</td><td>7.01</td><td>59.8</td><td>0.23 m</td><td>2.79 m</td><td>25.29 m</td><td>94.2%</td><td>94.0%</td><td>0.41 m</td><td>4.67 m</td><td>34.77 m</td><td>89.0%</td><td>81.6%</td></tr><tr><td class=g>2a · super-net, epoch 3 (elastic kernel): largest sub-network, <b>diagnostic</b></td><td>1 700 398</td><td>7.01</td><td>59.8</td><td>0.23 m</td><td>2.17 m</td><td>0.71 m</td><td>95.6%</td><td>95.5%</td><td>0.39 m</td><td>4.44 m</td><td>34.47 m</td><td>91.1%</td><td>87.7%</td></tr><tr><td class=g>2a · super-net, epoch 4 (elastic number of blocks): largest sub-network, <b>diagnostic</b></td><td>1 700 398</td><td>7.01</td><td>59.8</td><td>0.21 m</td><td>0.29 m</td><td>0.51 m</td><td>99.8%</td><td>99.8%</td><td>0.36 m</td><td>2.91 m</td><td>2.99 m</td><td>95.0%</td><td>91.4%</td></tr><tr><td class=g>2a · super-net, epoch 5 (elastic expansion): largest sub-network, <b>diagnostic</b></td><td>1 700 398</td><td>7.01</td><td>59.8</td><td>0.21 m</td><td>0.26 m</td><td>0.52 m</td><td>99.9%</td><td>99.9%</td><td>0.36 m</td><td>2.62 m</td><td>3.62 m</td><td>94.8%</td><td>92.1%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 1</td><td>973 118</td><td>4.01</td><td>53.1</td><td>0.21 m</td><td>2.72 m</td><td>26.64 m</td><td>94.5%</td><td>94.4%</td><td>0.34 m</td><td>3.97 m</td><td>32.96 m</td><td>93.2%</td><td>90.9%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 2</td><td>973 118</td><td>4.01</td><td>53.1</td><td>0.27 m</td><td>5.90 m</td><td>60.47 m</td><td>90.6%</td><td>90.0%</td><td>0.31 m</td><td>6.30 m</td><td>60.01 m</td><td>89.9%</td><td>88.6%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 3</td><td>973 118</td><td>4.01</td><td>53.1</td><td>0.42 m</td><td>24.73 m</td><td>81.60 m</td><td>56.0%</td><td>55.8%</td><td>0.51 m</td><td>23.57 m</td><td>84.97 m</td><td>61.0%</td><td>60.0%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 4</td><td>973 118</td><td>4.01</td><td>53.1</td><td>0.33 m</td><td>15.47 m</td><td>75.34 m</td><td>73.6%</td><td>72.4%</td><td>0.38 m</td><td>12.31 m</td><td>74.04 m</td><td>79.3%</td><td>77.0%</td></tr><tr><td class=g>2c · fine-tuning of the winner, epoch 5</td><td>973 118</td><td>4.01</td><td>53.1</td><td>0.25 m</td><td>5.68 m</td><td>52.79 m</td><td>91.0%</td><td>90.7%</td><td>0.31 m</td><td>7.17 m</td><td>62.97 m</td><td>88.3%</td><td>87.2%</td></tr></tbody></table></div>
+<p class="note">Size columns (added on December 10): the “supernet” rows are all the largest sub-network, the “fine-tuning” rows the winner of the search. File size: measured size of the <code>.pth</code> files (FP32); for the teacher, WARG plus DINOv3. MACs: calculation (<code>tinynas_space.cost</code>), 1 024 px image, two passes (rover photo and map), no patches; not available for the teacher. No peak-memory column: only the 1 M has a measured int8 peak. Explanations: <a href="#reponses-tinynas-2">answers of December 10 (2)</a>.</p>
 <div class="lecture">
 <p><b>What is not settled.</b> Two causes remain possible. (1) <b>Extraction</b>: the winner, taken out of the super-net with its inherited weights, may already be bad on Moon_7, and its good score on 200 pairs of Moon_6 did not show it. (2) <b>Fine-tuning is unstable</b>: it breaks a good network. We cannot decide, because the winner was never evaluated on Moon_7 before fine-tuning.</p>
 <p><b>The long run A is unstable too, already in the super-net.</b> Its largest sub-network jumps from a P95 Moon_7 of 71.26 m (epoch 25) to 0.52 m (epoch 26), then 54.99 m (epoch 27). B, which keeps the DPT at 64 channels, starts better: at epoch 1, 85.7% of Moon_7 pairs are at 1 m or less, against 69.4% for A. Snapshot of December 10: A at epoch 27 of 80, B at epoch 7 of 80.</p>
@@ -646,6 +647,153 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 </div>
 
 <p class="note">Answer given to the owner in the conversation of December 10, 2026, reported here the same day. Figures re-read in <code>distillation-trials/</code> (<code>tinynas-step1*/space.json</code> and <code>results.json</code>, the runs' <code>protocol.json</code>, the <code>mcu-warg-fixed-grid</code> logs, <code>recap.json</code>) and in <code>teacher-macs.json</code>. Slides re-read with <code>pdftotext</code>. Moon_8 is given as exploratory: epochs are selected on Moon_7.</p>
+
+
+<h3 id="reponses-tinynas-2">Answers of December 10 (2): the short-run table</h3>
+<div class="verdict lecture">
+<p><b>The questions.</b> About the “short-run trajectory” table above: where does it come from? What is “epoch 5”? What are the standard English names of the steps (fine-tuning, extraction, search)? Where do the numbers 60 and 20 of the long run, and the 5 and 5 of the short run, come from? And why not take the network found before fine-tuning?</p>
+<p><b>In six sentences.</b></p>
+<ol class="serre">
+<li>The table comes from the <b>short run</b> <code>tinynas-2w-r1024</code>, the first two-knob TinyNAS, finished on December 9. The long runs <b>TinyNAS A</b> and <b>TinyNAS B</b> are the attempt to repair it.</li>
+<li>“Epoch 5” is the <b>last of the 5 supernet epochs</b>. Each “supernet” row measures the <b>largest</b> sub-network (1 700 398 parameters), not the winner (973 118).</li>
+<li>The three terms of the table are <i>fine-tuning</i>, <i>subnet extraction</i> and <i>evolutionary search</i>.</li>
+<li>60 = the <b>proportions of the OFA paper</b>, divided by 10 to fit in about 17 h of GPU. 20 = a <b>project choice</b>.</li>
+<li>5 and 5 = the <b>default values of the script</b>, for a first short trial (2 h 14). Nothing was measured to choose them.</li>
+<li>Taking the network before fine-tuning is <b>epoch 0</b>, planned in the next run. For the short run, the check was done: see section 6.</li>
+</ol>
+</div>
+
+<h4>1. Where does the table come from?</h4>
+<div class="lecture">
+<p>It comes from the short run <code>tinynas-2w-r1024</code>, launched on Engaging and finished on December 9. “2w” means two width knobs: W_enc = 0.4 for the encoder, W_dpt = 0.625 for the DPT head. Images of 1 024 px. Teacher: the hand-designed 3.37 M.</p>
+<p>This run first trained a supernet for 5 epochs (rows “2a”). It then searched for the best sub-network, without training. Finally, it fine-tuned this winner for 5 epochs (rows “2c”). The fine-tuning collapsed. The long runs <b>TinyNAS A</b> (same setting, 80 epochs) and <b>TinyNAS B</b> (DPT with 64 channels) are there to repair this failure.</p>
+</div>
+
+<h4>2. “Epoch 5”: which network is measured?</h4>
+<div class="lecture">
+<p>An <b>epoch</b> is one full pass over all training pairs. The short run did 5 supernet epochs, in 4 phases: 2 epochs with the full network, then 1 with elastic kernel, 1 with elastic number of blocks, 1 with elastic expansion. Epoch 5 is therefore the <b>last</b> one, the one of the “expansion” phase.</p>
+<p><b>Watch out for the trap.</b> A supernet contains thousands of sub-networks. To follow training, we measure only one: the <b>largest</b> (kernel 7, expansion 6, all blocks), with its BatchNorm recalibrated. It has 1 700 398 parameters. That is more than the budget (1 005 150, the size of the hand-designed 1 M): this network would never be chosen. These rows are a <b>diagnostic</b>: they say whether the supernet is learning. The network we keep is the <b>winner of the search</b> (973 118 parameters). It only appears in the “2c” rows.</p>
+<p>The new columns show it: 7.01 MB and 59.8 GMAC for the largest sub-network, 4.01 MB and 53.1 GMAC for the winner. The MACs drop little, because the DPT head does most of them, and its width does not change from one sub-network to another.</p>
+</div>
+
+<h4>3. The English words</h4>
+<div class="defile tableau"><table><thead><tr><th class=g>Term used on this page</th><th class=g>Name in papers and slides</th><th class=g>What it is</th></tr></thead><tbody>
+<tr><td class=g>fine-tuning</td><td class=g><i>fine-tuning</i></td><td class=g>continuing the training of an already trained network, here the winner alone, with its architecture fixed</td></tr>
+<tr><td class=g>extraction</td><td class=g><i>subnet extraction</i> (also called <i>weight inheritance</i>)</td><td class=g>taking a sub-network out of the supernet while keeping its weights, without retraining. Course: <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 10">Lec08-Neural-Architecture-Search-II, p. 10</span> (Lec08, slide “Accuracy Estimation Strategy · Inherit weight”)</td></tr>
+<tr><td class=g>evolutionary search</td><td class=g><i>evolutionary search</i></td><td class=g>keeping the best candidates, mutating and crossing them, generation after generation. Course: <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 69">Lec07-Neural-Architecture-Search-I, p. 69</span> (Lec07, slide “Search Strategy. Evolutionary search: mutation”)</td></tr>
+<tr><td class=g>supernet</td><td class=g><i>supernet</i>, <i>once-for-all network</i></td><td class=g>a weight-sharing network that contains all the sub-networks. Course: <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 41">Lec08-Neural-Architecture-Search-II, p. 41</span> (Lec08, slide “Once-for-All Network”)</td></tr>
+<tr><td class=g>progressive shrinking</td><td class=g><i>progressive shrinking</i></td><td class=g>the order of the phases: full, kernel, blocks, expansion. Course: <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 47">Lec08-Neural-Architecture-Search-II, p. 47</span> (Lec08, slide “Once-for-All Network · progressive shrinking”)</td></tr>
+</tbody></table></div>
+
+<h4>4. Where do 60 and 20 (long run) come from?</h4>
+<div class="lecture">
+<p><b>60 supernet epochs: the proportions of the OFA paper, divided by 10.</b> Checked in the paper “Once-for-All” (Cai et al., ICLR 2020), §4.1 and appendix B: full network 180 epochs; elastic kernel 125; number of blocks 25 + 125 = 150; expansion 25 + 125 = 150. That is 605 epochs on ImageNet, with 32 GPUs. Divided by 10: 18 / 12.5 / 15 / 15, rounded to 18 / 12 / 15 / 15, that is 60. Why divide by 10: the owner wanted “many more” than 5 epochs, and 60 epochs fit in about 17 h of GPU on Engaging. It is neither a theory nor a measurement: it is a rule of three on the paper, set by our compute budget.</p>
+<p><b>20 fine-tuning epochs: a project choice.</b> When it was chosen, we had found no source for this number. The OFA paper (table 1, checked on December 10) fine-tunes the chosen sub-network for <b>25 epochs</b> or <b>75 epochs</b> (written “#25” and “#75”): 76.0% correct answers on ImageNet without fine-tuning, 76.4% after 25 epochs, 76.9% after 75. 20 is close to 25, but does not come from it.</p>
+<p><b>What the course says.</b> A short training makes the ranking of candidates less reliable (<span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 16">Lec08-Neural-Architecture-Search-II, p. 16</span> (Lec08, slide “Efficiently Search on Target Task &amp; Hardware”)). The course gives no number of epochs.</p>
+</div>
+
+<h4>5. Why 5 and 5 (short run)?</h4>
+<div class="lecture">
+<p>They are the <b>default values</b> of <code>tinynas_ofa.py</code>: <code>--epochs-phases 2 1 1 1</code> (5 supernet epochs) and <code>--epochs-finetune 5</code>. They were chosen for a first short trial, which checks that the whole chain works end to end: it took 2 h 14. They come neither from the course, nor from the paper, nor from a measurement. In optimizer steps, it is about 60 times fewer than OFA (chapter <a href="#epoques-ofa">How many epochs</a>).</p>
+</div>
+
+<h4>6. Taking the network before fine-tuning: epoch 0, and the extraction check</h4>
+<div class="lecture">
+<p><b>Yes, it is possible, and useful.</b> The winner, taken out of the supernet with its inherited weights, is already a complete network. The OFA paper even deploys it as is: that is its “without fine-tuning” row (76.0%). If fine-tuning degrades it, we can keep the version from before.</p>
+<p><b>In the next run</b>, this version will be called <b>epoch 0</b>: the extracted winner, BatchNorm recalibrated, measured on Moon_7 and Moon_8, its weights archived in <code>epoch-00.pth</code> (about 5 minutes). This gives a fallback point, and it tells where a possible collapse comes from.</p>
+<p><b>For the short run</b>, we did this check afterwards, without training anything (<code>controle_extraction_tinynas.py</code>). Two causes were possible. If the winner is already bad on Moon_7 before fine-tuning, it is the extraction. If it is good, it is the fine-tuning that breaks it.</p>
+<p><b>Result of the check (measurement, December 10, laptop GPU).</b> The same weights as on Engaging (file <code>supernet-e05-expansion.pth</code>, same SHA-256 hash), the same pairs (hash checked), no training:</p>
+</div>
+<div class="defile tableau"><table><thead><tr><th class=g rowspan="2">Model or step</th><th colspan="5">Moon_7 (validation, 1 625 pairs)</th><th colspan="5">Moon_8 (test, 1 346 pairs, exploratory)</th></tr><tr><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th></tr></thead><tbody><tr><td class=g>Winner (973 118 parameters), inherited weights, BatchNorm recalibrated: as in the search</td><td>0.23 m</td><td>0.38 m</td><td>0.56 m</td><td>99.6%</td><td>99.5%</td><td>0.37 m</td><td>1.67 m</td><td>1.53 m</td><td>96.4%</td><td>92.7%</td></tr><tr><td class=g>Winner, inherited weights, BatchNorm inherited: the real starting point of fine-tuning</td><td>0.49 m</td><td>19.19 m</td><td>80.94 m</td><td>60.3%</td><td>59.6%</td><td>0.45 m</td><td>19.61 m</td><td>86.78 m</td><td>67.8%</td><td>66.1%</td></tr><tr><td class=g>After one fine-tuning epoch (epoch 1, already in the table)</td><td>0.21 m</td><td>2.72 m</td><td>26.64 m</td><td>94.5%</td><td>94.4%</td><td>0.34 m</td><td>3.97 m</td><td>32.96 m</td><td>93.2%</td><td>90.9%</td></tr><tr><td class=g>Loading check: largest sub-network, BatchNorm recalibrated (redone here)</td><td>0.21 m</td><td>0.26 m</td><td>0.51 m</td><td>99.9%</td><td>99.9%</td><td>0.36 m</td><td>2.53 m</td><td>3.05 m</td><td>94.9%</td><td>92.5%</td></tr><tr><td class=g>Same largest sub-network, “epoch 5” row of the run's results</td><td>0.21 m</td><td>0.26 m</td><td>0.52 m</td><td>99.9%</td><td>99.9%</td><td>0.36 m</td><td>2.62 m</td><td>3.62 m</td><td>94.8%</td><td>92.1%</td></tr></tbody></table></div>
+<div class="lecture">
+<p><b>Reading: the extraction is good, but only with the BatchNorm recalibrated.</b> With its statistics recomputed, the winner has a Moon_7 P95 of 0.56 m, at the level of the hand-designed control. With the statistics inherited from the supernet, it falls to 80.94 m. Yet fine-tuning starts from this inherited version, without recalibrating: it therefore starts from an already broken network, and 5 epochs do not repair it. Probable cause of the collapse: the missing BatchNorm recalibration at the start of fine-tuning, not the extraction nor the length of supernet training. Practical consequence: epoch 0 (recalibrated winner) is already a good model, and fine-tuning must start from that version.</p>
+<p><b>Checks.</b> Search score found again on the 200 Moon_6 pairs: mean 1.055 m against 1.058 m in the search, P95 0.852 m against 0.852 m. The largest sub-network redone here gives back the “epoch 5” row of the results (last two rows): Moon_7 P95 0.51 m against 0.52 m; on Moon_8, 3.05 m against 3.62 m. The gap on Moon_8 has not been explained; possible cause, not checked: the images drawn to recalibrate the BatchNorm.</p>
+</div>
+
+<h4>7. Where each choice comes from</h4>
+<div class="defile tableau"><table><thead><tr><th class=g>Choice</th><th class=g>Origin</th></tr></thead><tbody>
+<tr><td class=g>Supernet, then search, then fine-tuning</td><td class=g>course: <span class="ref-cours" title="Lec10-MCUNet, p. 48">Lec10-MCUNet, p. 48</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints. 2. Resource-constrained model specialization”)</td></tr>
+<tr><td class=g>Proportions 180 : 125 : 150 : 150</td><td class=g>paper: OFA, §4.1 and appendix B; nothing found in the slides</td></tr>
+<tr><td class=g>Divide by 10 (60 epochs)</td><td class=g>project choice (request for “many more”, about 17 h of GPU)</td></tr>
+<tr><td class=g>20 fine-tuning epochs</td><td class=g>project choice; nothing found when it was chosen (the paper fine-tunes for 25 or 75 epochs)</td></tr>
+<tr><td class=g>5 and 5 (short run)</td><td class=g>default values of the script; nothing found, no measurement</td></tr>
+<tr><td class=g>Measuring the largest sub-network during supernet training</td><td class=g>project choice (diagnostic); nothing found</td></tr>
+<tr><td class=g>Epoch 0 (winner before fine-tuning)</td><td class=g>paper: OFA also deploys the sub-network without fine-tuning (table 1); course: <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 10">Lec08-Neural-Architecture-Search-II, p. 10</span> (Lec08, slide “Accuracy Estimation Strategy · Inherit weight”)</td></tr>
+<tr><td class=g>BatchNorm recalibrated after extraction</td><td class=g>project choice, as in the search; nothing found in the paper or in the slides</td></tr>
+<tr><td class=g>Extraction check of the short run</td><td class=g>measurement (December 10)</td></tr>
+</tbody></table></div>
+
+<p class="note">Answers given to the owner in the conversation of December 10, 2026, reported here the same day. OFA paper reread on December 10 (§4.1, appendix B, table 1). Slides checked with <code>pdftotext</code>. Written by <code>history/add_reponses_tinynas_10dec_2.py</code>. Moon_8 is exploratory: selection is done on Moon_7.</p>
+
+
+<h3 id="lire-mcu">Reading the microcontroller table (December 10)</h3>
+<div class="verdict lecture">
+<p><b>What the table says.</b> For each microcontroller and each model (758k, 1 M, 3.37 M), the largest photo that can be processed, the tile size, the working memory needed at the worst moment (the <b>peak</b>, in MB) and the compute per photo (in <b>GMAC</b>). These are <b>measurements</b> on the real weights, made on the laptop processor: not yet on a board.</p>
+</div>
+<div class="defile tableau"><table><thead><tr><th class=g rowspan="2">Microcontroller</th><th rowspan="2">SRAM</th><th rowspan="2">80% of the SRAM</th><th colspan="4">758k</th><th colspan="4">1 M</th><th colspan="4">3.37 M</th></tr><tr><th>Photo (px)</th><th>Tile (px)</th><th>Int8 peak (MB)</th><th>GMAC</th><th>Photo (px)</th><th>Tile (px)</th><th>Int8 peak (MB)</th><th>GMAC</th><th>Photo (px)</th><th>Tile (px)</th><th>Int8 peak (MB)</th><th>GMAC</th></tr></thead><tbody><tr><td class=g>Alif Ensemble E7</td><td>13.50 MB</td><td>10.80 MB</td><td>1 024</td><td>128</td><td>3.99</td><td>26.4</td><td>1 024</td><td>128</td><td>4.98</td><td>32.2</td><td>1 024</td><td>128</td><td>7.47</td><td>88.1</td></tr><tr><td class=g>STM32N6</td><td>4.20 MB</td><td>3.36 MB</td><td>1 024</td><td>64</td><td>3.27</td><td>28.7</td><td>768</td><td>128</td><td>3.36</td><td>20.4</td><td>512</td><td>64</td><td>1.87</td><td>25.0</td></tr><tr><td class=g>i.MX RT1170</td><td>2.10 MB</td><td>1.68 MB</td><td>512</td><td>64</td><td>1.00</td><td>7.7</td><td>512</td><td>64</td><td>1.25</td><td>9.4</td><td>512</td><td>64</td><td>1.61</td><td>25.3</td></tr><tr><td class=g>STM32H7A3/B3</td><td>1.18 MB</td><td>0.94 MB</td><td>512</td><td>32</td><td>0.93</td><td>9.3</td><td>384</td><td>64</td><td>0.84</td><td>5.7</td><td>384</td><td>32</td><td>0.90</td><td>17.5</td></tr><tr><td class=g>STM32H743</td><td>0.52 MB</td><td>0.42 MB</td><td>256</td><td>32</td><td>0.25</td><td>2.6</td><td>256</td><td>32</td><td>0.31</td><td>3.1</td><td>256</td><td>32</td><td>0.40</td><td>8.4</td></tr><tr><td class=g>STM32F746</td><td>0.33 MB</td><td>0.26 MB</td><td>256</td><td>32</td><td>0.25</td><td>2.6</td><td colspan="4">does not fit</td><td colspan="4">does not fit</td></tr></tbody></table></div>
+<p class="note">Measured on December 10 (<code>measure_patchs_photo.py</code>, results <code>distillation-trials/patchs-photo-10dec.json</code>). One pass only: the rover photo; the map is computed on the ground. Memory counted at 1 byte per value (int8); computation done in FP32 on the processor, not on the board. 1 MB = 10<sup>6</sup> bytes.</p>
+
+<h4>1. What is a tile?</h4>
+<figure class="boite defile">
+<svg viewBox="0 0 760 300" role="img" aria-labelledby="svgtuiles-t" style="width:100%;height:auto;font-family:var(--f-display)">
+<title id="svgtuiles-t">The 1 024 px photo cut into 64 tiles of 128 px; each tile is computed with a margin that overlaps its neighbours</title>
+<defs><marker id="fl-tuiles" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--muted)"/></marker></defs>
+<rect x="20" y="40" width="200" height="200" fill="var(--surface)" stroke="var(--ink)"/>
+<text x="120" y="28" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Rover photo, 1 024 × 1 024 px</text>
+<text x="120" y="262" text-anchor="middle" font-size="11" fill="var(--muted)">whole: too large for the SRAM</text>
+<path d="M230 140 H290" stroke="var(--muted)" marker-end="url(#fl-tuiles)"/>
+<rect x="300" y="40" width="200" height="200" fill="var(--surface)" stroke="var(--ink)"/>
+<path d="M325 40 V240 M300 65 H500" stroke="var(--muted)" stroke-width="0.8"/>
+<path d="M350 40 V240 M300 90 H500" stroke="var(--muted)" stroke-width="0.8"/>
+<path d="M375 40 V240 M300 115 H500" stroke="var(--muted)" stroke-width="0.8"/>
+<path d="M400 40 V240 M300 140 H500" stroke="var(--muted)" stroke-width="0.8"/>
+<path d="M425 40 V240 M300 165 H500" stroke="var(--muted)" stroke-width="0.8"/>
+<path d="M450 40 V240 M300 190 H500" stroke="var(--muted)" stroke-width="0.8"/>
+<path d="M475 40 V240 M300 215 H500" stroke="var(--muted)" stroke-width="0.8"/>
+<rect x="350" y="90" width="25" height="25" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+<rect x="343" y="83" width="39" height="39" fill="none" stroke="var(--warn)" stroke-dasharray="4 3"/>
+<text x="400" y="28" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">8 × 8 = 64 tiles of 128 px</text>
+<text x="400" y="262" text-anchor="middle" font-size="11" fill="var(--muted)">computed one by one</text>
+<path d="M510 140 H570" stroke="var(--muted)" marker-end="url(#fl-tuiles)"/>
+<rect x="600" y="70" width="120" height="120" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+<rect x="580" y="50" width="160" height="160" fill="none" stroke="var(--warn)" stroke-dasharray="5 4"/>
+<text x="660" y="135" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent)">tile</text>
+<text x="660" y="40" text-anchor="middle" font-size="11" fill="var(--warn)">margin read in addition (overlap)</text>
+<text x="660" y="232" text-anchor="middle" font-size="11" fill="var(--muted)">only this area is in SRAM</text>
+<text x="20" y="290" font-size="11" fill="var(--muted)">Orange dashes: the margin. It is recomputed by each neighbouring tile: that is the extra cost in MACs.</text>
+</svg>
+<figcaption>Patch-based inference (MCUNetV2). Course: <span class="ref-cours" title="Lec10-MCUNet, p. 54">Lec10-MCUNet, p. 54</span> (Lec10, slide “MCUNetV2: Patch-based Inference. 1. Saving Memory with Patch-based Inference”).</figcaption>
+</figure>
+<div class="lecture">
+<p>Computing the whole photo at once needs too much memory: without tiles, the peak of the 758k at 1 024 px is 75.50 MB, and that of the 1 M is 83.89 MB. No microcontroller in the table has that much SRAM.</p>
+<p>The idea of MCUNetV2: cut the photo into <b>tiles</b> (squares) and compute them <b>one by one</b>. With 128 px tiles, a 1 024 px photo gives 8 × 8 = 64 tiles. Only the high-resolution layers, which take the most memory, are tiled: the start of the encoder and the last stages of the DPT head (strides 1, 2 and 4). The low-resolution layers (strides 8, 16 and 32) are still computed whole. The course shows this memory imbalance: <span class="ref-cours" title="Lec10-MCUNet, p. 52">Lec10-MCUNet, p. 52</span> (Lec10, slide “MCUNetV2: Patch-based Inference. Imbalanced Memory Distribution of CNNs”).</p>
+<p><b>The overlap.</b> To compute the edge of a tile, a convolution needs a few pixels of the neighbouring tile. Each tile therefore reads an extra <b>margin</b>, which overlaps its neighbours. Here, the margin is the exact receptive field of each chain of layers, computed by the code (<code>patchs_photo.py</code>): it is not a number set by hand. Course: <span class="ref-cours" title="Lec10-MCUNet, p. 59">Lec10-MCUNet, p. 59</span> (Lec10, slide “MCUNetV2: Patch-based Inference. Problem: halo leads to repeated computation”).</p>
+<p><b>The result does not change.</b> The resolution stays the same, and so does the computation: on 4 Moon_7 pairs per model, with 128 px tiles, the nodes and the final pose are identical to the whole computation for 12 pairs out of 12 (largest gap on the descriptors: about 10<sup>−6</sup>, the FP32 rounding).</p>
+</div>
+
+<h4>2. The MB: the working-memory peak, not the model size</h4>
+<div class="lecture">
+<p>A microcontroller has two memories. The <b>flash</b> holds the model weights: it is large, but it is only read. The <b>SRAM</b> (working memory) holds the <b>activations</b>, the intermediate results of each layer: it is small. Course: <span class="ref-cours" title="Lec10-MCUNet, p. 22">Lec10-MCUNet, p. 22</span> (Lec10, slide “Running CNNs on Microcontrollers. A simplified method to estimate memory usage”).</p>
+<p>The MB in the table are the <b>SRAM peak</b>: the largest amount of activations alive at the same time, in int8 (1 byte per value). It is not the model size. This peak depends on the model (a wider network has more channels) <b>and</b> on the chosen configuration: photo size, tile size, and how far the encoder is tiled.</p>
+</div>
+
+<h4>3. The G: billions of multiply-adds</h4>
+<div class="lecture">
+<p>A <b>MAC</b> is a multiplication followed by an addition, the basic operation of a layer. The G in the table are <b>GMAC</b>: billions of MACs <b>per photo</b>. It measures compute time: at equal speed, twice as many GMAC take about twice as long.</p>
+</div>
+
+<h4>4. How the configuration is chosen for each microcontroller</h4>
+<div class="lecture">
+<p><b>The rule</b> (<code>per_mcu</code> in <code>measure_patchs_photo.py</code>): we keep a 20% margin, so the peak must fit in 80% of the SRAM. Among the configurations that fit, we take (1) the <b>largest photo</b>, then (2) for the same photo size, the one with the <b>fewest MACs</b>.</p>
+<p><b>Why the tile size changes the MACs.</b> The smaller the tile, the more edges, so the more margin recomputed: for the 758k at 1 024 px, 26.4 GMAC with 128 px tiles, against 28.7 GMAC with 64 px tiles. But the largest tile is not always the best: with 256 px tiles, it takes 9.85 MB and 27.7 GMAC. The margin costs less, but a 2<sup>nd</sup> pass recomputes the tiles that carry a graph node, and it costs more when tiles are large (3.52 GMAC with 128 px tiles, 5.91 with 256 px tiles). On the Alif E7 (10.80 MB usable), 256 px tiles fit, but 128 px tiles do fewer MACs: the rule picks 128.</p>
+</div>
+
+<h4>5. Why the 1 M drops to 768 px on the STM32N6, while the 758k stays at 1 024 px</h4>
+<div class="lecture">
+<p>The STM32N6 has 4.20 MB of SRAM, so 3.36 MB usable. At 1 024 px, we measured tiles of 64, 128, 256 px (no 32 px tile at this photo size). With the most memory-saving configuration (64 px tile), the peak of the 1 M is 3.78 MB: it exceeds 3.36 MB. The 758k, narrower, fits at 3.27 MB with a 64 px tile, at the cost of 28.7 GMAC. The 1 M must therefore move to the next photo size, 768 px, where it fits at 3.36 MB with a 128 px tile, for 20.4 GMAC.</p>
+<p><b>What it costs.</b> A smaller photo gives fewer details, so usually less accuracy: without retraining, the 3.37 M with a 512 px photo (map at 1 024 px) loses about 6 points of pairs within 1 m on Moon_7 and 14 on Moon_8 (measurement of December 10). A fine-tuning at 512 px is running. The accuracy of the 1 M at 768 px has not been measured.</p>
+</div>
+<p class="note">Section written on December 10, 2026 by <code>history/add_reponses_tinynas_10dec_2.py</code>, figures reread in <code>distillation-trials/patchs-photo-10dec.json</code>. Origin of the choices: patch-based inference, course (Lec10, MCUNetV2); 20% margin and the rule “largest photo, then fewest MACs”, project choice; peaks and MACs, measurement (laptop processor, not a board).</p>
 
 
 <h3>The encoder, layer by layer</h3>
@@ -1809,8 +1957,17 @@ At the end of each epoch, Moon_7 and Moon_8 are measured on <b>the largest sub-n
 <li><b>Why start over.</b> The laptop run was stopped at batch 900 of 1 115 in epoch 1. It was not resumed from its checkpoint: resuming on a different machine had never been tested. So the run restarted from scratch on Engaging; those 900 batches were lost, about 13 min of compute (calculation: 900 × 0.9 s).</li>
 </ul>
 <p>The results of the long run are <b>not known yet</b>: they will be added here. Meanwhile, the monitoring chart below is redrawn at every epoch: losses, then the five measures on Moon_7 (validation) and Moon_8 (test), with the teacher, the hand-made 1 M and the short run as dashed lines. The number of epochs done is written in the top-right corner. During the super-net phase, each point is the largest sub-network (diagnostic only); during fine-tuning, it is the sub-network found by the search.</p>
-<img src="../assets/tinynas-2w-long-suivi.png" alt="Per-epoch monitoring of the long TinyNAS run: losses and five measures on Moon_7 and Moon_8, with the reference lines" style="width:100%;height:auto;display:block;margin:auto">
-<p class="note">Figure: <code>distillation-trials/tinynas-2w-long-tracking/tinynas-2w-long-tracking.png</code> (script <code>charts_tinynas_long.py</code>, read from the run's <code>summary.json</code> files).</p>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem">
+<figure><figcaption><b>TinyNAS A</b>: DPT reduced to 40 channels (W_dpt = 0.625)</figcaption>
+<img src="../assets/tinynas-2w-long-suivi.png" alt="TinyNAS A: per-epoch tracking, losses and five measures on Moon_7 and Moon_8, with the reference lines" style="width:100%;height:auto;display:block">
+</figure>
+<figure><figcaption><b>TinyNAS B</b>: DPT kept at 64 channels</figcaption>
+<img src="../assets/tinynas-b-dpt64-suivi.png" alt="TinyNAS B: per-epoch tracking, losses and five measures on Moon_7 and Moon_8, with the reference lines" style="width:100%;height:auto;display:block">
+</figure>
+</div>
+<p class="note">Figures: <code>distillation-trials/tinynas-2w-long-tracking/tinynas-2w-long-tracking.png</code> and <code>distillation-trials/tinynas-b-dpt64-tracking/tinynas-b-dpt64-tracking.png</code> (script <code>charts_tinynas_long.py</code>, redrawn every 10 minutes from the runs' <code>summary.json</code>).</p>
+
 </div>
 
 <h3>5. What not to conclude</h3>
