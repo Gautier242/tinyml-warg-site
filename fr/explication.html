@@ -1397,7 +1397,9 @@ Toujours avec une seule graine.</li>
 <li><b>18 h 44 : nouveau départ sur Engaging</b>, sur un GPU L40S. Mesuré sur l'époque 1 : 575 s d'entraînement pour 1 115 lots, soit 0,52 s par lot, puis 189 s d'évaluation sur Moon_7 et Moon_8, soit 764 s par époque (12,7 min). Pour l'entraînement, Engaging va donc <b>1,7 fois plus vite</b> que le portable (calcul : 0,892 ÷ 0,516 ; 446 s pour 500 lots en local). L'évaluation n'a jamais été mesurée en local : le rapport ne porte que sur l'entraînement.</li>
 <li><b>Pourquoi tout recommencer.</b> Le run local a été arrêté au lot 900 sur 1 115 de l'époque 1. On ne l'a pas repris depuis son point de reprise : reprendre sur une autre machine n'avait jamais été testé. Le run est donc reparti de zéro sur Engaging ; on a perdu ces 900 lots, environ 13 min de calcul (calcul : 900 × 0,9 s).</li>
 </ul>
-<p>Les résultats du run long ne sont <b>pas encore connus</b> : ils seront ajoutés ici.</p>
+<p>Les résultats du run long ne sont <b>pas encore connus</b> : ils seront ajoutés ici. En attendant, le graphique de suivi ci-dessous est retracé à chaque époque : pertes, puis les cinq mesures sur Moon_7 (validation) et Moon_8 (test), avec en pointillés le professeur, le 1 M fait main et le run court. Le nombre d'époques faites est écrit dans le coin en haut à droite. Pendant le super-réseau, chaque point est le plus grand sous-réseau (diagnostic seulement) ; pendant l'affinage, c'est le sous-réseau trouvé par la recherche.</p>
+<img src="../assets/tinynas-2w-long-suivi.png" alt="Suivi par époque du run long TinyNAS : pertes et cinq mesures sur Moon_7 et Moon_8, avec les lignes de référence" style="width:100%;height:auto;display:block;margin:auto">
+<p class="note">Figure : <code>essais-distillation/tinynas-2w-long-suivi/tinynas-2w-long-suivi.png</code> (script <code>graphes_tinynas_long.py</code>, relu dans les <code>bilan.json</code> du run).</p>
 </div>
 
 <h3>5. Ce qu'il ne faut pas en conclure</h3>

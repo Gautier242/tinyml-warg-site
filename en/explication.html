@@ -1396,7 +1396,9 @@ Always with a single seed.</li>
 <li><b>18:44: fresh start on Engaging</b>, on an L40S GPU. Measured on epoch 1: 575 s of training for 1 115 batches, i.e. 0.52 s per batch, then 189 s of evaluation on Moon_7 and Moon_8, i.e. 764 s per epoch (12.7 min). For training, Engaging is therefore <b>1.7 times faster</b> than the laptop (calculation: 0.892 ÷ 0.516; 446 s for 500 batches locally). Evaluation was never measured locally: the ratio covers training only.</li>
 <li><b>Why start over.</b> The laptop run was stopped at batch 900 of 1 115 in epoch 1. It was not resumed from its checkpoint: resuming on a different machine had never been tested. So the run restarted from scratch on Engaging; those 900 batches were lost, about 13 min of compute (calculation: 900 × 0.9 s).</li>
 </ul>
-<p>The results of the long run are <b>not known yet</b>: they will be added here.</p>
+<p>The results of the long run are <b>not known yet</b>: they will be added here. Meanwhile, the monitoring chart below is redrawn at every epoch: losses, then the five measures on Moon_7 (validation) and Moon_8 (test), with the teacher, the hand-made 1 M and the short run as dashed lines. The number of epochs done is written in the top-right corner. During the super-net phase, each point is the largest sub-network (diagnostic only); during fine-tuning, it is the sub-network found by the search.</p>
+<img src="../assets/tinynas-2w-long-suivi.png" alt="Per-epoch monitoring of the long TinyNAS run: losses and five measures on Moon_7 and Moon_8, with the reference lines" style="width:100%;height:auto;display:block;margin:auto">
+<p class="note">Figure: <code>distillation-trials/tinynas-2w-long-tracking/tinynas-2w-long-tracking.png</code> (script <code>charts_tinynas_long.py</code>, read from the run's <code>summary.json</code> files).</p>
 </div>
 
 <h3>5. What not to conclude</h3>
