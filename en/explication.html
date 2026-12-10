@@ -1366,6 +1366,23 @@ Always with a single seed.</li>
 <p>An <b>epoch</b> is one complete pass over all the training data. A <b>batch</b> (<i>mini-batch</i>) is the small group of examples processed at once. An <b>optimizer step</b> is one update of the weights, made after each batch. So steps per epoch = number of examples ÷ batch size.</p>
 <p>The number of epochs is not enough to compare two trainings. One ImageNet epoch is 1 281 167 images; one of ours is 8 919 image pairs. So we compare <b>steps</b> instead. That is not perfect either: OFA takes steps on batches of 2 048 images, we take them on batches of 8 pairs. One of their steps sees many more examples than one of ours.</p>
 </div>
+<h3 id="ofa-80-epoques">1 bis. The 80 epochs of the long run: one single training, in three stages</h3>
+<div class="lecture">
+<p class="note">Added on the evening of 9 December 2026, in answer to a question: “0/20 epochs” in the comparator suggested 80 independent epochs.</p>
+<p>The 80 epochs are <b>not</b> 80 separate trainings. They are <b>one single training</b> that chains three stages. An epoch is always one pass over all the training pairs: 8 919 pairs during the super-network (the Moon_6 scene is set aside for the search), 10 020 during fine-tuning (Moon_6 is put back).</p>
+<ol class="serre">
+<li><b>The super-network: epochs 1 to 60</b>, in four phases that shrink the network step by step (section 2):
+<ul class="serre"><li>epochs 1 to 18: full network (18 epochs)</li><li>epochs 19 to 30: elastic kernel (12 epochs)</li><li>epochs 31 to 45: elastic number of blocks (15 epochs)</li><li>epochs 46 to 60: elastic expansion (15 epochs)</li></ul>
+At the end of each epoch, Moon_7 and Moon_8 are measured on <b>the largest sub-network</b> (kernel 7, expansion 6), after its normalization statistics (BatchNorm) are recalibrated on training pairs. These points are a <b>diagnostic</b>: they show whether the super-network is learning, but this is not the model we will keep.</li>
+<li><b>The search: it is not an epoch.</b> An evolutionary algorithm tries sub-networks that fit the memory and parameter budget: 16 candidates per generation, 8 generations, so at most 128 candidates. Each one is scored on 200 Moon_6 pairs, without retraining. The best one is kept.</li>
+<li><b>Fine-tuning: epochs 61 to 80</b>. The chosen sub-network is trained alone for 20 epochs. It is <b>the only final model</b>. Its best Moon_7 epoch is kept, and Moon_8 at that epoch is the test.</li>
+</ol>
+<p><b>Where the run stands.</b> The latest summary read has 21 epochs out of 80 (elastic kernel phase, epoch 3 of the phase). The values below are those of the largest sub-network: this is a <b>diagnostic</b>, not the TinyNAS result. The sub-network the search will keep is contained in this one, so it is at most as large; the real result will come from fine-tuning.</p>
+</div>
+<div class="defile tableau"><table><thead><tr><th class="g">Model</th><th class="g">Scene</th><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th></tr></thead><tbody><tr><td class="g">Teacher WARG 305 M</td><td class="g">Moon_7 (validation, 1 625 pairs)</td><td>0.19 m</td><td>0.34 m</td><td>0.40 m</td><td>99.8%</td><td>99.8%</td></tr><tr><td class="g">Long run, epoch 21: largest sub-network (<b>diagnostic</b>)</td><td class="g">Moon_7 (validation, 1 625 pairs)</td><td>0.23 m</td><td>0.39 m</td><td>0.55 m</td><td>99.8%</td><td>99.4%</td></tr><tr><td class="g">Teacher WARG 305 M</td><td class="g">Moon_8 (test, 1 346 pairs)</td><td>0.28 m</td><td>0.74 m</td><td>0.75 m</td><td>99.1%</td><td>97.3%</td></tr><tr><td class="g">Long run, epoch 21: largest sub-network (<b>diagnostic</b>)</td><td class="g">Moon_8 (test, 1 346 pairs)</td><td>0.31 m</td><td>1.87 m</td><td>0.98 m</td><td>96.2%</td><td>95.0%</td></tr></tbody></table></div>
+<div class="lecture">
+<p><b>In the tracking comparator</b> (a local project page), the long run showed “0/20 epochs”: it only counted fine-tuning. Since the evening of 9 December, it counts all 80 epochs, numbered 1 to 80, with Moon_7 and Moon_8 at every epoch. The “best epoch” stays empty there until fine-tuning has started, since only fine-tuning yields the final model.</p>
+</div>
 
 <h3>2. What OFA does, phase by phase</h3>
 <div class="lecture">

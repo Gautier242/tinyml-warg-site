@@ -1367,6 +1367,23 @@ Toujours avec une seule graine.</li>
 <p>Une <b>époque</b>, c'est un passage complet sur toutes les données d'entraînement. Un <b>lot</b> (<i>batch</i>), c'est le petit groupe d'exemples qu'on traite d'un coup. Un <b>pas d'optimiseur</b>, c'est une mise à jour des poids, faite après chaque lot. Donc pas par époque = nombre d'exemples ÷ taille du lot.</p>
 <p>Le nombre d'époques ne suffit pas pour comparer deux entraînements. Une époque d'ImageNet, c'est 1 281 167 images ; une des nôtres, c'est 8 919 paires d'images. On compare donc plutôt les <b>pas</b>. Ce n'est pas parfait non plus : OFA fait des pas sur des lots de 2 048 images, nous sur des lots de 8 paires. Un de leurs pas voit beaucoup plus d'exemples qu'un des nôtres.</p>
 </div>
+<h3 id="ofa-80-epoques">1 bis. Les 80 époques du run long : un seul entraînement, en trois étapes</h3>
+<div class="lecture">
+<p class="note">Ajouté le 9 décembre 2026 au soir, en réponse à une question : « 0/20 époques » dans le comparateur faisait croire à 80 époques indépendantes.</p>
+<p>Les 80 époques ne sont <b>pas</b> 80 entraînements séparés. C'est <b>un seul entraînement</b>, qui enchaîne trois étapes. Une époque, c'est toujours un passage sur toutes les paires d'entraînement : 8 919 paires pendant le super-réseau (la scène Moon_6 est mise de côté pour la recherche), 10 020 pendant l'affinage (Moon_6 est remise).</p>
+<ol class="serre">
+<li><b>Le super-réseau : époques 1 à 60</b>, en quatre phases qui rétrécissent le réseau peu à peu (section 2) :
+<ul class="serre"><li>époques 1 à 18 : réseau complet (18 époques)</li><li>époques 19 à 30 : noyau élastique (12 époques)</li><li>époques 31 à 45 : nombre de blocs élastique (15 époques)</li><li>époques 46 à 60 : expansion élastique (15 époques)</li></ul>
+À la fin de chaque époque, on mesure Moon_7 et Moon_8 sur <b>le plus grand sous-réseau</b> (noyau 7, expansion 6), après avoir recalé ses statistiques de normalisation (BatchNorm) sur des paires d'entraînement. Ces points servent de <b>diagnostic</b> : ils disent si le super-réseau apprend, mais ce n'est pas le modèle qu'on gardera.</li>
+<li><b>La recherche : ce n'est pas une époque.</b> Un algorithme évolutionnaire essaie des sous-réseaux qui respectent le budget de mémoire et de paramètres : 16 candidats par génération, 8 générations, donc au plus 128 candidats. Chacun est jugé sur 200 paires de Moon_6, sans réentraînement. Le meilleur est retenu.</li>
+<li><b>L'affinage : époques 61 à 80</b>. Le sous-réseau choisi est entraîné seul pendant 20 époques. C'est <b>le seul modèle final</b>. Sa meilleure époque sur Moon_7 est retenue, et Moon_8 de cette époque sert de test.</li>
+</ol>
+<p><b>Où en est le run.</b> Le dernier bilan lu compte 21 époques sur 80 (phase noyau élastique, époque 3 de la phase). Les valeurs ci-dessous sont celles du plus grand sous-réseau : c'est un <b>diagnostic</b>, pas le résultat de TinyNAS. Le sous-réseau que retiendra la recherche est contenu dans celui-ci, donc au plus aussi gros ; le vrai résultat viendra de l'affinage.</p>
+</div>
+<div class="defile tableau"><table><thead><tr><th class="g">Modèle</th><th class="g">Scène</th><th>Médiane</th><th>Moyenne</th><th>P95</th><th>Sous 3 m</th><th>≤ 1 m</th></tr></thead><tbody><tr><td class="g">Professeur WARG 305 M</td><td class="g">Moon_7 (validation, 1 625 paires)</td><td>0,19 m</td><td>0,34 m</td><td>0,40 m</td><td>99,8 %</td><td>99,8 %</td></tr><tr><td class="g">Run long, époque 21 : plus grand sous-réseau (<b>diagnostic</b>)</td><td class="g">Moon_7 (validation, 1 625 paires)</td><td>0,23 m</td><td>0,39 m</td><td>0,55 m</td><td>99,8 %</td><td>99,4 %</td></tr><tr><td class="g">Professeur WARG 305 M</td><td class="g">Moon_8 (test, 1 346 paires)</td><td>0,28 m</td><td>0,74 m</td><td>0,75 m</td><td>99,1 %</td><td>97,3 %</td></tr><tr><td class="g">Run long, époque 21 : plus grand sous-réseau (<b>diagnostic</b>)</td><td class="g">Moon_8 (test, 1 346 paires)</td><td>0,31 m</td><td>1,87 m</td><td>0,98 m</td><td>96,2 %</td><td>95,0 %</td></tr></tbody></table></div>
+<div class="lecture">
+<p><b>Dans le comparateur de suivi</b> (page locale du projet), le run long affichait « 0/20 époques » : il ne comptait que l'affinage. Depuis le 9 décembre au soir, il compte les 80 époques, numérotées de 1 à 80, avec Moon_7 et Moon_8 à chaque époque. La « meilleure époque » y reste vide tant que l'affinage n'a pas commencé, puisque seul l'affinage donne le modèle final.</p>
+</div>
 
 <h3>2. Ce que fait OFA, phase par phase</h3>
 <div class="lecture">
