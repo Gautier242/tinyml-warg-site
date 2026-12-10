@@ -497,6 +497,157 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 <p class="note">Answer given to the owner in the conversation of December 10, 2026, written here the same day. Figures reread in the <code>summary.json</code>, <code>search.json</code>, <code>protocol.json</code> and <code>recap.json</code> files of <code>distillation-trials/</code>. Slides reread with <code>pdftotext</code>. Moon_8 is given as exploratory: epochs are selected on Moon_7.</p>
 
 
+<h3 id="reponses-tinynas-suite">December 10, continued: distillation or TinyNAS? W and R, “hand-designed”, and the 305 M → 3.37 M → TinyNAS chain</h3>
+<div class="verdict lecture">
+<p><b>The questions.</b> Why did we do distillation and not TinyNAS? Why say that distillation is a loss, and which part of the 80 epochs does it train? What are W and R? What does “hand-made” mean? Why go through the 3.37 M instead of starting from the WARG 305 M? And could TinyNAS start directly from DINOv3?</p>
+<p><b>In seven sentences.</b></p>
+<ol class="serre">
+<li><b>These are not two competing methods.</b> TinyNAS answers “which architecture?”. Distillation answers “with which loss do we train it?”. Our TinyNAS runs use both.</li>
+<li><b>Training means pushing a number down: the loss.</b> Distillation adds one term to the loss: the gap between the student and the teacher.</li>
+<li><b>All 80 epochs are trained by distillation</b>: 60 for the super-net, 20 for fine-tuning. The search, in between, trains nothing.</li>
+<li><b>W sets the width, R the image size.</b> Step 1 of TinyNAS picks them without training anything.</li>
+<li><b>“Hand-made” means “hand-designed”</b>: we chose the numbers of channels and blocks ourselves, not TinyNAS.</li>
+<li><b>The chain is indeed 305 M → 3.37 M → TinyNAS students</b>, with a target of 1 M parameters, not about a hundred thousand.</li>
+<li><b>TinyNAS does not shrink DINOv3</b>: it searches for a CNN. Using the 305 M as the teacher of the search would be possible, but has not been done.</li>
+</ol>
+</div>
+
+<h4>1. Two different questions: the architecture, and the loss</h4>
+<div class="lecture">
+<p><b>A picture.</b> Building a student means answering two questions. (1) What shape to give it: how many layers, how many channels? That is the <b>architecture</b>. (2) How to make it learn: which number to push down during training? That is the <b>loss</b>. TinyNAS is an answer to question 1. Distillation is an answer to question 2.</p>
+<p><b>So we could not do TinyNAS “instead of” distillation.</b> We could replace the hand choice with TinyNAS: runs A and B do exactly that. We could also replace distillation with training on the ground truth alone. The two choices are independent, as this four-cell table shows:</p>
+</div>
+<figure class="boite defile">
+<svg viewBox="0 0 960 330" role="img" aria-labelledby="svgarchiperte-t" style="width:100%;height:auto;font-family:var(--f-display)">
+<title id="svgarchiperte-t">Two independent questions: which architecture, and which loss to train it with</title>
+<text x="370" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Loss: ground truth only</text>
+<text x="760" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Loss: ground truth + teacher</text>
+<text x="760" y="46" text-anchor="middle" font-size="11" fill="var(--muted)">(this is distillation)</text>
+<text x="90" y="104" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Architecture</text>
+<text x="90" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">hand-designed</text>
+<text x="90" y="214" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Architecture</text>
+<text x="90" y="232" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">found by TinyNAS</text>
+<rect x="180" y="60" width="380" height="96" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+<text x="370" y="90" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">3.37 M, ground truth only (fixed grid)</text>
+<text x="370" y="112" text-anchor="middle" font-size="12" fill="var(--ink)">P95 Moon_7: 0.92 m (epoch 5)</text>
+<text x="370" y="134" text-anchor="middle" font-size="12" fill="var(--ink)">unstable: 83.41 m at epoch 9</text>
+<rect x="570" y="60" width="380" height="96" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+<text x="760" y="90" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">3.37 M distilled from the 305 M: P95 Moon_7 0.66 m</text>
+<text x="760" y="112" text-anchor="middle" font-size="12" fill="var(--ink)">1 M distilled from the 3.37 M: P95 Moon_7 0.52 m</text>
+<text x="760" y="134" text-anchor="middle" font-size="12" fill="var(--ink)">our published students</text>
+<rect x="180" y="170" width="380" height="96" rx="6" fill="var(--surface)" stroke="var(--muted)" stroke-dasharray="5 4"/>
+<text x="370" y="200" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">not done</text>
+<text x="370" y="222" text-anchor="middle" font-size="12" fill="var(--ink)">no TinyNAS run without a teacher</text>
+<rect x="570" y="170" width="380" height="96" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/>
+<text x="760" y="200" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">TinyNAS runs: short, A, B</text>
+<text x="760" y="222" text-anchor="middle" font-size="12" fill="var(--ink)">short: P95 Moon_7 26.64 m after fine-tuning</text>
+<text x="760" y="244" text-anchor="middle" font-size="12" fill="var(--ink)">A and B: in progress</text>
+<text x="10" y="300" font-size="11.5" fill="var(--ink)">Row → row: TinyNAS replaces the hand choice. Column → column: distillation adds the teacher to the loss. The two combine.</text>
+<text x="10" y="320" font-size="11" fill="var(--muted)">A P95 is the error below which 95% of the pairs fall: the lower, the better. Full table (5 measures, Moon_7 and Moon_8) below.</text>
+</svg>
+<figcaption>Architecture × loss. A filled cell was tried, the dashed cell was not. The only clean comparison is the top row: same 3.37 M, same recipe, only the loss changes. How the supervision loss is computed: <a href="#q-supervision">Q3 of December 9</a>.</figcaption>
+</figure>
+<div class="defile tableau"><table><thead><tr><th class=g rowspan="2">Model or step</th><th colspan="5">Moon_7 (validation, 1 625 pairs)</th><th colspan="5">Moon_8 (test, 1 346 pairs, exploratory)</th></tr><tr><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th></tr></thead><tbody><tr><td class=g>Teacher WARG 305 M (epoch 7)</td><td>0.19 m</td><td>0.34 m</td><td>0.40 m</td><td>99.8%</td><td>99.8%</td><td>0.28 m</td><td>0.74 m</td><td>0.75 m</td><td>99.1%</td><td>97.3%</td></tr><tr><td class=g>3.37 M hand-designed, <b>ground truth only</b>, epoch 5 (best on Moon_7)</td><td>0.31 m</td><td>2.05 m</td><td>0.92 m</td><td>96.7%</td><td>95.7%</td><td colspan="5">not measured</td></tr><tr><td class=g>3.37 M hand-designed, <b>distilled from the 305 M</b>, epoch 5 (best on Moon_7)</td><td>0.25 m</td><td>0.50 m</td><td>0.66 m</td><td>99.6%</td><td>99.4%</td><td>0.37 m</td><td>1.57 m</td><td>0.97 m</td><td>97.7%</td><td>95.3%</td></tr><tr><td class=g>1 M hand-designed, distilled from the 3.37 M, epoch 4 (Moon_8: final test of that epoch)</td><td>0.22 m</td><td>0.42 m</td><td>0.52 m</td><td>99.7%</td><td>99.6%</td><td>0.32 m</td><td>2.23 m</td><td>1.44 m</td><td>96.4%</td><td>93.5%</td></tr><tr><td class=g>TinyNAS, short run, distilled from the 3.37 M, fine-tuning, epoch 1 (best on Moon_7)</td><td>0.21 m</td><td>2.72 m</td><td>26.64 m</td><td>94.5%</td><td>94.4%</td><td>0.34 m</td><td>3.97 m</td><td>32.96 m</td><td>93.2%</td><td>90.9%</td></tr></tbody></table></div>
+<div class="lecture">
+<p><b>Reading.</b> With the same architecture (3.37 M), adding the teacher brings the Moon_7 P95 from 0.92 m to 0.66 m, and the mean from 2.05 m to 0.50 m. Without a teacher, training is also unstable: the P95 climbs back to 83.41 m at epoch 9. Moon_8 was not measured for the version without a teacher. The 3.37 M of this grid only imitates the intermediate maps of the 305 M; the 1 M and the TinyNAS runs also imitate the scores of their teacher, the 3.37 M (next paragraph).</p>
+</div>
+
+<h4>2. Why “distillation is a loss”</h4>
+<div class="lecture">
+<p><b>Training a network</b> means adjusting its weights to push a number down: the error, called the <b>loss</b>. At each step, we compute the loss on a batch of images, then move each weight a little in the direction that lowers it (gradient descent).</p>
+<p><b>Without distillation</b>, the loss measures only one thing: the gap between the position given by the student and the true position (the ground truth). <b>With distillation</b>, we add the gap between the student and the teacher. In our code (<code>tinynas_ofa.py</code>, <code>une_epoch</code>, line 310; sum at line 335; terms computed by <code>micro_batch_losses</code> in <code>search_mcu_warg.py</code>, line 538):</p>
+<p><b>loss = supervision (ground truth) + 4 × intermediate maps of the teacher + 1 × softened scores of the teacher (temperature T = 2)</b></p>
+<p>The weights 4, 1 and 2 are those of the <code>protocol.json</code> files of A and B. This is exactly the course diagram: <span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 6">Lec09-Knowledge-Distillation, p. 6</span> (Lec09, slide “Illustration of knowledge distillation”) shows a “Classification Loss” (the ground truth) and a “Distillation Loss” (the teacher). Temperature is explained in <span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 9">Lec09-Knowledge-Distillation, p. 9</span> (Lec09, slide “Intuition of knowledge distillation. Concept of temperature”); what can be imitated (outputs, intermediate maps…) in <span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 17">Lec09-Knowledge-Distillation, p. 17</span> (Lec09, slide “What to match?”).</p>
+</div>
+
+<h4>3. Who does what during the 80 epochs</h4>
+<div class="defile tableau"><table><thead><tr><th class=g>Epochs (run A)</th><th class=g>Which network learns</th><th class=g>Loss</th></tr></thead><tbody>
+<tr><td class=g>1 to 18 · full network</td><td class=g>the whole super-net, at every step (nothing is drawn at random)</td><td class=g>distillation</td></tr>
+<tr><td class=g>19 to 30 · kernel</td><td class=g>at every step, a sub-network drawn at random (kernel size)</td><td class=g>distillation</td></tr>
+<tr><td class=g>31 to 45 · number of blocks</td><td class=g>same, the number of blocks is also drawn</td><td class=g>distillation</td></tr>
+<tr><td class=g>46 to 60 · expansion</td><td class=g>same, the expansion is also drawn (channels sorted by importance at the start of epoch 46)</td><td class=g>distillation</td></tr>
+<tr><td class=g>search (not an epoch)</td><td class=g>none: candidates are scored on 200 pairs of Moon_6</td><td class=g><b>no loss, no gradient</b></td></tr>
+<tr><td class=g>61 to 80 · fine-tuning</td><td class=g>only the chosen sub-network</td><td class=g>distillation</td></tr>
+</tbody></table></div>
+<div class="lecture">
+<p><b>So yes, distillation trains the super-net.</b> At each step, the active sub-network and the teacher see the same batch; the distillation loss gives a gradient, which updates the weights <b>shared</b> by all sub-networks. The draw per phase is in <code>TirageDePhase</code> (<code>tinynas_ofa.py</code>, line 259): in the “full network” phase, every choice takes its maximum value. The short run follows the same scheme in 5 + 5 epochs (2, 1, 1, 1 for the phases, then 5 of fine-tuning).</p>
+</div>
+
+<h4>4. What are W and R?</h4>
+<div class="lecture">
+<p><b>W is a width multiplier.</b> We start from the channel counts of the 3.37 M (base <code>mcu-warg-m</code>) and multiply them all by W, rounding to a multiple of 8. W is usually between 0 and 1. Example, W = 0.4: the CNN width goes from 192 to 80 channels, the tokens from 1 024 to 408. <b>R is the resolution of the input image</b>, in pixels per side.</p>
+<p><b>Step 1 with one knob</b> (<code>distillation-trials/tinynas-step1/</code>): W in {0.3; 0.4; 0.5; 0.6; 0.7; 0.8}, R in {512; 640; 768; 896; 1 024}. Result: W = 0.5, R = 1 024.</p>
+<p><b>Step 1 with two knobs</b> (<code>distillation-trials/tinynas-step1-2w/</code>): W_enc (the CNN and the tokens) in {0.25; 0.3; 0.35; 0.4; 0.45; 0.5; 0.55; 0.6}, W_dpt (the DPT head) in {0.375; 0.500; 0.625; 0.750; 0.875; 1.000}, R fixed at 1 024. Result: W_enc = 0.4, W_dpt = 0.625, i.e. a DPT with 40 channels.</p>
+<p><b>The method, with no training at all.</b> For each pair, we draw 1 000 sub-networks at random and keep those that fit in the budget. We keep the pair whose kept sub-networks do the most computation (MAC) on average, because more computation usually gives more accuracy. With two knobs: 39 kept out of 1 000 for the chosen pair, 53.1 G MAC on average. With one knob: 14 kept out of 1 000, 37.7 G MAC. Slides: <span class="ref-cours" title="Lec10-MCUNet, p. 44">Lec10-MCUNet, p. 44</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints. 1. Automated search space optimization”). More details: chapter <a href="#tinynas-etape1">2d</a>.</p>
+</div>
+
+<h4>5. “Hand-made” means “hand-designed”</h4>
+<div class="lecture">
+<p><b>A hand-designed student</b> has an architecture that we wrote ourselves: numbers of channels, blocks and expansion, in the <code>ARCHITECTURES</code> table of <code>search_mcu_warg.py</code> (line 46). The 1 M, the 3.37 M, the 758 k and the 500 k are hand-designed. <b>A TinyNAS student</b> has an architecture found by the search. In both cases, training is the same: distillation. Elsewhere on this page, “hand-made” has the same meaning; a tooltip recalls it.</p>
+</div>
+
+<h4>6. The current chain: 305 M → 3.37 M → TinyNAS students</h4>
+<figure class="boite defile">
+<svg viewBox="0 0 960 300" role="img" aria-labelledby="svgchaine-t" style="width:100%;height:auto;font-family:var(--f-display)">
+<title id="svgchaine-t">The chain of teachers: WARG 305 M, then the hand-designed 3.37 M, then the TinyNAS students</title>
+<defs><marker id="fl-chaine" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--accent)"/></marker></defs>
+<rect x="10" y="100" width="190" height="70" rx="6" fill="var(--surface)" stroke="var(--ink)"/>
+<text x="105" y="120" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">WARG 305 M</text>
+<text x="105" y="137" text-anchor="middle" font-size="12" fill="var(--ink)">DINOv3 ViT-L + DPT</text>
+<text x="105" y="154" text-anchor="middle" font-size="12" fill="var(--ink)">first teacher</text>
+<rect x="260" y="100" width="190" height="70" rx="6" fill="var(--surface)" stroke="var(--ink)"/>
+<text x="355" y="120" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">3.37 M</text>
+<text x="355" y="137" text-anchor="middle" font-size="12" fill="var(--ink)">hand-designed</text>
+<text x="355" y="154" text-anchor="middle" font-size="12" fill="var(--ink)">CNN + DPT with 64 channels</text>
+<rect x="510" y="8" width="200" height="62" rx="6" fill="var(--surface)" stroke="var(--ink)"/>
+<text x="610" y="28" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">1 M</text>
+<text x="610" y="45" text-anchor="middle" font-size="12" fill="var(--ink)">hand-designed</text>
+<text x="610" y="62" text-anchor="middle" font-size="12" fill="var(--ink)">distilled, 5 epochs</text>
+<rect x="510" y="100" width="200" height="70" rx="6" fill="var(--surface)" stroke="var(--ink)"/>
+<text x="610" y="120" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">TinyNAS</text>
+<text x="610" y="137" text-anchor="middle" font-size="12" fill="var(--ink)">step 1, super-net,</text>
+<text x="610" y="154" text-anchor="middle" font-size="12" fill="var(--ink)">search, fine-tuning</text>
+<rect x="770" y="62" width="180" height="60" rx="6" fill="var(--surface)" stroke="var(--ink)"/>
+<text x="860" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">A</text>
+<text x="860" y="99" text-anchor="middle" font-size="12" fill="var(--ink)">≤ 1 005 150 parameters</text>
+<text x="860" y="116" text-anchor="middle" font-size="12" fill="var(--ink)">DPT with 40 channels</text>
+<rect x="770" y="146" width="180" height="60" rx="6" fill="var(--surface)" stroke="var(--ink)"/>
+<text x="860" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">B</text>
+<text x="860" y="183" text-anchor="middle" font-size="12" fill="var(--ink)">DPT with 64 channels</text>
+<text x="860" y="200" text-anchor="middle" font-size="12" fill="var(--ink)">1.66 to 2.48 M</text>
+<path d="M200 135 H256" stroke="var(--accent)" marker-end="url(#fl-chaine)"/>
+<path d="M450 135 H506" stroke="var(--accent)" marker-end="url(#fl-chaine)"/>
+<path d="M450 115 L506 50" stroke="var(--accent)" marker-end="url(#fl-chaine)"/>
+<path d="M710 125 L766 98" stroke="var(--muted)" marker-end="url(#fl-chaine)"/>
+<path d="M710 150 L766 172" stroke="var(--muted)" marker-end="url(#fl-chaine)"/>
+<text x="228" y="92" text-anchor="middle" font-size="11" fill="var(--accent)">distillation</text>
+<text x="478" y="155" text-anchor="middle" font-size="11" fill="var(--accent)">teacher</text>
+<path d="M105 170 V245 H610 V174" fill="none" stroke="var(--muted)" stroke-dasharray="5 4" marker-end="url(#fl-chaine)"/>
+<text x="357" y="266" text-anchor="middle" font-size="11.5" fill="var(--muted)">possible, not done: the 305 M as direct teacher of TinyNAS</text>
+<text x="10" y="292" font-size="11" fill="var(--muted)">Solid blue arrows: distillation (the model on the left is the teacher). A: long run; B: DPT kept at 64 channels. A and B are in progress.</text>
+</svg>
+<figcaption>The chain of teachers. A: budget of the hand-designed 1 M; the space of A ranges from 880 806 to 1 700 398 parameters, and the search keeps what fits under 1 005 150. B: the budget constrains nothing, the space ranges from 1 663 626 to 2 483 218 parameters (computed by <code>tinynas_space.cost</code>, not a chosen network).</figcaption>
+</figure>
+<div class="lecture">
+<p><b>This is indeed the cascade described in the question</b>, with one difference: the target was “1 M parameters at most”, not “about a hundred thousand”. No smaller budget was tried with TinyNAS.</p>
+<p><b>Why the 3.37 M as teacher, and not the 305 M?</b></p>
+<ul class="serre">
+<li><b>Same shape.</b> The 3.37 M is already a CNN + DPT. The super-net therefore starts from its weights (<code>init_depuis_teacher</code>, <code>tinynas_ofa.py</code>, line 224): its first channels are copied, its 3 × 3 kernel is placed at the center of the 7 × 7. The channels are then sorted by importance (L1) only once, at the start of the expansion phase (<code>trier_channels</code>, line 189).</li>
+<li><b>It was already the recipe of the 1 M</b>: the 1 M was distilled from the same 3.37 M (same teacher fingerprint in the <code>protocol.json</code> files).</li>
+<li><b>Cost per step.</b> The teacher computes at every step. The 305 M does about 4 261 G MAC per image pair at 1 024 px (analytical calculation, <code>teacher-macs.json</code>), the 3.37 M 141.3 G: 30 times less. The real time was not measured.</li>
+</ul>
+</div>
+
+<h4>7. TinyNAS “starting from DINOv3”?</h4>
+<div class="lecture">
+<p><b>TinyNAS does not shrink a given model.</b> It searches a space of MobileNetV2 blocks, hence CNNs. DINOv3 is a transformer (ViT). Shrinking it would need another space: a super-net of transformers, like HAT (<span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 98">Lec08-Neural-Architecture-Search-II, p. 98</span> (Lec08, slide “Once-for-All for Transformers and NLP”)) or Flextron for large language models (<span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 104">Lec08-Neural-Architecture-Search-II, p. 104</span> (Lec08, slide “Once-for-All for Large Language Models”)).</p>
+<p><b>The cost would be about 100 times that of A: order of magnitude, not measured.</b> Two calculations bracket it. The largest sub-network of a super-net the size of the ViT-L would do about 4 261 G MAC per pair, against 59.8 G for the largest sub-network of A: 71 times more. In parameters: 305 M against 1.70 M, about 179 times more. And the result would still be a ViT, whose token maps weigh heavily in the memory of a microcontroller.</p>
+<p><b>What is possible: using the 305 M as the teacher</b> of the super-net and of fine-tuning, instead of the 3.37 M. The searched architecture would remain a CNN. This experiment has not been done.</p>
+</div>
+
+<p class="note">Answer given to the owner in the conversation of December 10, 2026, reported here the same day. Figures re-read in <code>distillation-trials/</code> (<code>tinynas-step1*/space.json</code> and <code>results.json</code>, the runs' <code>protocol.json</code>, the <code>mcu-warg-fixed-grid</code> logs, <code>recap.json</code>) and in <code>teacher-macs.json</code>. Slides re-read with <code>pdftotext</code>. Moon_8 is given as exploratory: epochs are selected on Moon_7.</p>
+
+
 <h3>The encoder, layer by layer</h3>
 <div class="lecture"><p>Code: <code>MCUEncoder</code> (<code>search_mcu_warg.py</code>, lines 57 to 101). The widths come from the <code>ARCHITECTURES</code> table (lines 45 to 52). Each “block” is a <code>InvertedBlock</code> (<code>distill_tinymoon.py</code>, lines 45 to 65): a 1×1 convolution that widens the channels by a factor t, a 3×3 <i>depthwise</i> convolution (one filter per channel), then a linear 1×1 convolution that narrows them again. The counts were redone on CPU on December 9 with <code>adapter_warg(None, arch, …)</code>. The totals equal those of the <code>profiles.json</code> files (3 371 858; 1 005 150) and of section 3 (757 992).</p></div>
 <figure class="boite defile">
