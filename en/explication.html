@@ -121,15 +121,15 @@ ul.serre { margin: 0 0 14px; padding-left: 22px; } ul.serre li { margin-bottom: 
     <li><a href="#resume">Summary: from 305 M to 758 k</a></li>
     <li><a href="#poster">1 · The poster's three models</a></li>
     <li><a href="#chaine">2 · The actual chain</a></li>
-    <li><a href="#distillation-simple">2b · Distillation, simply</a></li>
-    <li><a href="#choix-cnn">2c · Choosing the CNN, and MCUNet</a></li>
-    <li><a href="#questions-9dec">2d · TinyNAS, losses, stopping</a></li>
-    <li><a href="#tinynas-etape1">2e · TinyNAS study (stages 1 and 2)</a></li>
-    <li><a href="#bloc-inverse">2f · The inverted block, why</a></li>
-    <li><a href="#pertes-schema">2g · Losses, stopping, diagram by stage</a></li>
-    <li><a href="#macs-pic">2h · MAC and activation-peak rows</a></li>
-    <li><a href="#epoques-ofa">2i · How many epochs for a supernetwork</a></li>
-    <li><a href="#canaux-dpt">2j · More channels for the DPT?</a></li>
+    <li><a href="#distillation-simple">2a · Distillation, simply</a></li>
+    <li><a href="#choix-cnn">2b · Choosing the CNN, and MCUNet</a></li>
+    <li><a href="#questions-9dec">2c · TinyNAS, losses, stopping</a></li>
+    <li><a href="#tinynas-etape1">2d · TinyNAS study (stages 1 and 2)</a></li>
+    <li><a href="#bloc-inverse">2e · The inverted block, why</a></li>
+    <li><a href="#pertes-schema">2f · Losses, stopping, diagram by stage</a></li>
+    <li><a href="#macs-pic">2g · MAC and activation-peak rows</a></li>
+    <li><a href="#epoques-ofa">2h · How many epochs for a supernetwork</a></li>
+    <li><a href="#canaux-dpt">2i · More channels for the DPT?</a></li>
     <li><a href="#reduction">3 · Where the reduction comes from</a></li>
     <li><a href="#fiche-337">4a · Model card of the 3.37 M</a></li>
     <li><a href="#fiche-1m">4b · Model card of the 1 M</a></li>
@@ -217,16 +217,16 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 
 
 <section id="distillation-simple">
-  <p class="eyebrow">2 bis · For beginners</p>
+  <p class="eyebrow">2a · For beginners</p>
   <h2>Distillation explained simply</h2>
 <div class="lecture">
 <p><b>The idea in one picture.</b> A great painter has an apprentice. The apprentice does not only look at the finished painting. He also looks at the master’s sketches, step by step, and tries to make the same ones. Then he takes an exam: painting alone. That is distillation: a small network (the student) learns by imitating a large network (the teacher).</p>
 <p><b>The teacher.</b> It is WARG 305 M. Its “eye” is called DINOv3-L: 24 blocks, 303 M parameters. It is too large for an MCU (<i>MicroController Unit</i>).</p>
 <p><b>The student.</b> A small CNN (<i>Convolutional Neural Network</i>). The first student has 3.37 M parameters. The WARG heads (DPT, nodes, matching) are copied then retrained; it is mostly the eye that changes.</p>
-<p><b>How the student learns: three losses.</b> It imitates the teacher’s internal maps (1 − cosine). It takes the “exam” of the true position (NLL). In the cascade, it also imitates how the teacher spreads its bets over positions (KL). The exact computation of each, the total loss with a worked numeric example and an <b>interactive diagram of every step</b>, with the whole architecture in 3D blocks, are in chapter <a href="#pertes-schema">2 septies</a>. That chapter replaces the former diagram of this section.</p>
+<p><b>How the student learns: three losses.</b> It imitates the teacher’s internal maps (1 − cosine). It takes the “exam” of the true position (NLL). In the cascade, it also imitates how the teacher spreads its bets over positions (KL). The exact computation of each, the total loss with a worked numeric example and an <b>interactive diagram of every step</b>, with the whole architecture in 3D blocks, are in chapter <a href="#pertes-schema">2f</a>. That chapter replaces the former diagram of this section.</p>
 </div>
 <div class="alerte lecture">
-<p><b>Why the training of the 3.37 M stopped at epoch 5 of 10.</b> (Why a loss that is still falling is not enough: <a href="#p9-arret">2 septies, § 5</a>.)</p>
+<p><b>Why the training of the 3.37 M stopped at epoch 5 of 10.</b> (Why a loss that is still falling is not enough: <a href="#p9-arret">2f, § 5</a>.)</p>
 <p><b>The rule.</b> Training stops as soon as the median, the mean <b>and</b> the P95 (95th percentile) of the error on Moon_7 are <b>all three under 1 m</b> (<code>submetric_objective</code>, <code>search_mcu_warg.py:637-638</code>; test line 764; stop lines 779-785). The code enables it with the <code>--stop-under-1m</code> option, or if an <code>stops.json</code> file exists in the campaign folder (line 764). This campaign’s <code>protocol.json</code> does not record which of the two applied.</p>
 <p><b>What happened.</b> <code>distillation-trials/mcu-warg-fixed-grid/stops.json</code>: “Stop on criterion”, epoch 5, “Median, mean and P95 under 1 m on Moon_7”. About 29 min per epoch (1 705 to 1 758 s).</p>
 <div class="defile tableau"><table><thead><tr><th>Epoch</th><th>Median (m)</th><th>Mean (m)</th><th>P95 (m)</th><th>&lt; 3 m</th><th>All three under 1 m?</th></tr></thead><tbody>
@@ -245,14 +245,152 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 
 
 <section id="choix-cnn">
-  <p class="eyebrow">2 ter · Architecture</p>
+  <p class="eyebrow">2b · Architecture</p>
   <h2>Choice of the students' CNN architecture (and link with MCUNet)</h2>
 <div class="verdict lecture">
 <p><b>Direct answer: only in part; it is neither MCUNet nor MCUNetV2.</b></p>
 <p><b>What was borrowed.</b> MCUNet's basic building block, the MobileNetV2 inverted block. Two ideas from MCUNetV2: a short high-resolution prefix with a computed halo, and a receptive field moved toward the deep stages.</p>
 <p><b>What was not borrowed.</b> TinyNAS: no automatic search over resolution and width, no super-network. Three candidates were written by hand (m, l, xl), and the budget filter rejected none of them. TinyEngine was not borrowed either. Patch-based inference is coded and verified exact, but <b>no final model uses it</b> (patch = 0 at 1024 px).</p>
+<p><b>Correction of December 10.</b> This paragraph remains true for the hand-designed students (1 M, 3.37 M, 758 k). Since December 9, TinyNAS has been done separately: step 1 computed, supernetwork and search in short runs, long runs A and B in progress. See <a href="#reponses-mcunet">the answers of the evening of December 9</a>, just below.</p>
 <p><b>A number to remember.</b> In the “3.37 M”, the CNN weighs only 1.01 M. The rest consists of 0.80 M of linear adapters and 1.56 M of DPT head taken from the teacher. The bottleneck is in the DPT head (122 of the 141 GMAC), not in the encoder that MCUNet optimizes.</p>
 </div>
+
+
+<h3 id="reponses-mcunet">Answers of the evening of December 9: MCUNet, TinyNAS, EfficientNet</h3>
+<div class="verdict lecture">
+<p><b>In three sentences.</b></p>
+<ol class="serre">
+<li><b>MCUNet = TinyNAS + TinyEngine.</b> TinyNAS chooses the network, TinyEngine runs it on the microcontroller. Our hand-designed students (1 M, 3.37 M) are not MCUNet. However, <b>runs A and B, now in progress, are the search half of MCUNet</b> (TinyNAS).</li>
+<li><b>TinyNAS does not train several separate MobileNetV2 networks.</b> It trains a single large network that contains them all (the supernetwork), then extracts the best one.</li>
+<li><b>EfficientNet is neither MCUNet nor TinyNAS.</b> It is a rule to <b>scale up</b> a good network, not to make it fit in a microcontroller. It was not applied here.</li>
+</ol>
+</div>
+
+<figure class="boite defile">
+<svg viewBox="0 0 960 400" role="img" aria-labelledby="svgmcunet-t" style="width:100%;height:auto;font-family:var(--f-display)">
+<title id="svgmcunet-t">MCUNet = TinyNAS + TinyEngine: what is done, in progress and not done in our work</title>
+<rect x="300" y="8" width="360" height="40" rx="8" fill="var(--surface)" stroke="var(--ink)"/>
+<text x="480" y="33" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">MCUNet = TinyNAS + TinyEngine</text>
+<path d="M400 48 V66 H165 V80 M560 48 V66 H795 V80 M480 48 V80" fill="none" stroke="var(--muted)"/>
+<text x="165" y="98" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">TinyNAS: chooses the network</text>
+<text x="480" y="98" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">MCUNetV2: patch-based computation</text>
+<text x="795" y="98" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">TinyEngine: runs the network</text>
+<a href="#bloc-inverse"><rect x="20" y="112" width="290" height="52" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="165.0" y="133" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Building block: MobileNetV2 inverted block</text><text x="165.0" y="151" text-anchor="middle" font-size="11" fill="var(--muted)">hand-designed students and supernetwork</text></a>
+<a href="#tinynas-etape1"><rect x="20" y="176" width="290" height="52" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="165.0" y="197" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Step 1: choose W and R</text><text x="165.0" y="215" text-anchor="middle" font-size="11" fill="var(--muted)">computed (FLOPs rule), chapter 2d</text></a>
+<a href="#tinynas-etape1"><rect x="20" y="240" width="290" height="52" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="165.0" y="261" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Step 2, short runs</text><text x="165.0" y="279" text-anchor="middle" font-size="11" fill="var(--muted)">supernetwork, search, fine-tuning: finished</text></a>
+<a href="#epoques-ofa"><rect x="20" y="304" width="290" height="52" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="165.0" y="325" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Step 2, long runs A and B</text><text x="165.0" y="343" text-anchor="middle" font-size="11" fill="var(--muted)">80 epochs each, in progress (2h)</text></a>
+<a href="#choix-cnn"><rect x="335" y="112" width="290" height="52" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="480.0" y="133" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Patches in the CNN prefix</text><text x="480.0" y="151" text-anchor="middle" font-size="11" fill="var(--muted)">coded, measured on an old student</text></a>
+<a href="#canaux-dpt"><rect x="335" y="176" width="290" height="52" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="480.0" y="197" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Patches in the DPT head</text><text x="480.0" y="215" text-anchor="middle" font-size="11" fill="var(--muted)">not done (option C): it sets the peak</text></a>
+<rect x="335" y="240" width="290" height="52" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="480.0" y="261" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Joint search of the patches</text><text x="480.0" y="279" text-anchor="middle" font-size="11" fill="var(--muted)">not done</text>
+<rect x="650" y="112" width="290" height="52" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="795.0" y="133" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Compiled int8 engine for MCU</text><text x="795.0" y="151" text-anchor="middle" font-size="11" fill="var(--muted)">not done</text>
+<rect x="650" y="176" width="290" height="52" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="795.0" y="197" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">In-place depthwise convolution</text><text x="795.0" y="215" text-anchor="middle" font-size="11" fill="var(--muted)">not done</text>
+<a href="#fp32-int8"><rect x="650" y="240" width="290" height="52" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="795.0" y="261" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">Actual int8, but not TinyEngine</text><text x="795.0" y="279" text-anchor="middle" font-size="11" fill="var(--muted)">ONNX Runtime on CPU, section 5</text></a>
+<rect x="650" y="318" width="14" height="14" rx="3" fill="var(--ok-soft)" stroke="var(--ok)"/>
+<text x="670" y="330" font-size="11.5" fill="var(--ink)">done</text>
+<rect x="715" y="318" width="14" height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)"/>
+<text x="735" y="330" font-size="11.5" fill="var(--ink)">in progress</text>
+<rect x="805" y="318" width="14" height="14" rx="3" fill="var(--warn-soft)" stroke="var(--warn)"/>
+<text x="825" y="330" font-size="11.5" fill="var(--ink)">not done</text>
+<text x="650" y="356" font-size="11" fill="var(--muted)">Click a box: the section that covers it.</text>
+</svg>
+<figcaption>MCUNet = TinyNAS + TinyEngine (slide <span class="ref-cours" title="Lec10-MCUNet, p. 32">Lec10-MCUNet, p. 32</span> (Lec10, slide “MCUNet: System-Algorithm Co-design”)), plus the patch-based inference of MCUNetV2. Green: done. Blue: in progress. Orange: not done. Status on December 10, 2026.</figcaption>
+</figure>
+
+<h4>1. MCUNet, TinyNAS and our students</h4>
+<div class="lecture">
+<p><b>What MCUNet is.</b> A co-design in two halves. <b>TinyNAS</b> searches for the architecture under a memory constraint. <b>TinyEngine</b> is the compiled inference engine that runs it on the microcontroller. Course source: <span class="ref-cours" title="Lec10-MCUNet, p. 32">Lec10-MCUNet, p. 32</span> (Lec10, slide “MCUNet: System-Algorithm Co-design”). MCUNet networks are made of MobileNetV2 inverted blocks, which TinyNAS tunes block by block (<span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints. Example: how to scale the MBNet-alike search space?”)).</p>
+<p><b>Our hand-designed students are not MCUNet.</b> They reuse the MobileNetV2 inverted block (<span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 28">Lec07-Neural-Architecture-Search-I, p. 28</span> (Lec07, slide “Classic Building Blocks. MobileNetV2: inverted bottleneck block”)) and two MCUNetV2 ideas: a patch-based prefix with a halo, and capacity concentrated at stride 16. But their architecture was written by hand, in the <code>ARCHITECTURES</code> table (<code>search_mcu_warg.py</code>, line 46). No search, no TinyEngine.</p>
+<p><b>Runs A and B are the search half of MCUNet.</b> They train a Once-for-All supernetwork made of MobileNetV2 blocks. For each block, the kernel is 3, 5 or 7 and the expansion 3, 4 or 6, and each group has 1 or 2 blocks (<code>tinynas_space.py</code>, line 15). An evolutionary search then picks the best sub-network under the budget, which is then fine-tuned (chapter <a href="#epoques-ofa">2h</a>). The budget of A is that of the hand-designed 1 M: 1 005 150 parameters and a peak of 335 544 320 bytes. B keeps the DPT head at 64 channels, with a raised budget that constrains nothing (target “Embedded Linux 512 MB”, in the class of a Raspberry Pi Zero 2). Course source: <span class="ref-cours" title="Lec10-MCUNet, p. 48">Lec10-MCUNet, p. 48</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints. 2. Resource-constrained model specialization”) and <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 41">Lec08-Neural-Architecture-Search-II, p. 41</span> (Lec08, slide “Once-for-All Network”).</p>
+<p><b>“Several MobileNetV2 networks”?</b> No, not in the sense of networks trained one after the other. The supernetwork contains every possible sub-network, and they all share the same weights. It is trained once, sampling a different sub-network at each step. The best one is then extracted, without retraining it from scratch.</p>
+<p><b>What is still not done.</b> (1) <b>TinyEngine</b>: no compiled int8 engine for a microcontroller, no in-place depthwise convolution (<span class="ref-cours" title="Lec11-TinyEngine, p. 59">Lec11-TinyEngine, p. 59</span> (Lec11, slide “In-place Depth-wise Convolution”), pages 59 to 64). Actual int8 was measured with ONNX Runtime on CPU, which is another engine (<a href="#fp32-int8">section 5</a>). (2) <b>Patch-based inference in the DPT head</b> (option C of chapter <a href="#canaux-dpt">2i</a>). Yet the DPT is what sets the peak: 536 870 912 bytes in FP32 at 64 channels and 1 024 px (computed by <code>tinynas_space.cost</code>). Patch-based computation was only measured on an old student, <code>mcu-dense</code>, at 256 px: the largest activation goes from 524 288 to 41 472 bytes (<code>measurement-patches-mcu.json</code>). Course source: <span class="ref-cours" title="Lec10-MCUNet, p. 54">Lec10-MCUNet, p. 54</span> (Lec10, slide “MCUNetV2: Patch-based Inference. 1. Saving Memory with Patch-based Inference”).</p>
+</div>
+
+<h4>2. The “not done” rows of the page, checked again on December 10</h4>
+<div class="defile tableau"><table><thead><tr><th class=g>Where</th><th class=g>What the page said</th><th class=g>Verified status</th><th class=g>Source</th></tr></thead><tbody>
+<tr><td class=g><a href="#cours">Course: done, outside the course, not done</a>, architecture search</td><td class=g>not done</td><td class=g><b>Outdated, corrected</b>: step 1 computed, short runs finished, runs A and B in progress</td><td class=g>chapters <a href="#tinynas-etape1">2d</a> and <a href="#epoques-ofa">2h</a></td></tr>
+<tr><td class=g>same table, int8 quantization</td><td class=g>no actual int8 engine</td><td class=g><b>Outdated, corrected</b>: actual int8 with ONNX Runtime on CPU, measured</td><td class=g><a href="#fp32-int8">section 5</a></td></tr>
+<tr><td class=g>same table, TinyEngine and tiled computation of the head</td><td class=g>not done</td><td class=g>still true</td><td class=g>no compiled engine in the code</td></tr>
+<tr><td class=g>same table, NetAug</td><td class=g>not done</td><td class=g>still true</td><td class=g>no script contains “NetAug”</td></tr>
+<tr><td class=g><a href="#choix-cnn">Links with the course</a>: choose the space by FLOPs</td><td class=g>not done</td><td class=g><b>Outdated, corrected</b>: done (computation, no training)</td><td class=g>chapter <a href="#tinynas-etape1">2d</a></td></tr>
+<tr><td class=g>same table, supernetwork</td><td class=g>not done</td><td class=g><b>Outdated, corrected</b>: short runs finished, long runs in progress</td><td class=g>chapter <a href="#epoques-ofa">2h</a></td></tr>
+<tr><td class=g>same table, what MCUNet adds (the activation peak)</td><td class=g>not done</td><td class=g><b>Outdated, corrected</b>: run A searches under a peak budget</td><td class=g>chapter <a href="#canaux-dpt">2i</a></td></tr>
+<tr><td class=g>same table, joint search of architecture and patches</td><td class=g>not done</td><td class=g>still true</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 65">Lec10-MCUNet, p. 65</span> (Lec10, slide “MCUNetV2: Patch-based Inference. 3. Joint Automated Search for Optimization”)</td></tr>
+<tr><td class=g>same table, compound scaling (choice no. 10)</td><td class=g>cited as the source of choice no. 10</td><td class=g><b>Misleading, corrected</b>: EfficientNet was not applied (point 3)</td><td class=g><span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 62">Lec07-Neural-Architecture-Search-I, p. 62</span> (Lec07, slide “Search Strategy. Grid search”)</td></tr>
+<tr><td class=g>Verdict of chapter 2b: “TinyNAS: no supernetwork”</td><td class=g>not reused</td><td class=g>true for the hand-designed students; dated correction added</td><td class=g>this chapter</td></tr>
+<tr><td class=g>Glossary: MCUNet, TinyNAS, NAS</td><td class=g>“In our work: not done”</td><td class=g><b>Outdated, corrected</b></td><td class=g>hover over the words</td></tr>
+</tbody></table></div>
+
+<h4>3. EfficientNet: what it is, and why it is not applied here</h4>
+<div class="lecture">
+<p><b>Two things under one name.</b> (a) A base network, EfficientNet-B0, found by an architecture search of the MnasNet type. (b) A <b>compound scaling rule</b> (<i>compound scaling</i>): depth (number of layers), width (channels) and input resolution are scaled up together, instead of only one of these three knobs.</p>
+<p><b>What the course says</b> (<span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 62">Lec07-Neural-Architecture-Search-I, p. 62</span> (Lec07, slide “Search Strategy. Grid search”)): “EfficientNet applies compound scaling on depth, width and resolution to a starting network. It performs grid search on α, β, γ values such that the total FLOPs of the new model will be 2× of the original network.” In practice, a grid search finds three factors α, β and γ (depth, width, resolution) under the constraint α·β²·γ² ≈ 2. Each step φ therefore roughly doubles the FLOPs.</p>
+<p><b>What comes from the paper, not from the slides</b> (paper “EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks”, ICML 2019): B0 found by a MnasNet-type search, and the series B1 to B7 obtained by applying φ = 1, 2… The course cites MnasNet only in its references (<span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 74">Lec07-Neural-Architecture-Search-I, p. 74</span> (Lec07, slide “References”)).</p>
+<p><b>Why it is neither MCUNet nor TinyNAS.</b> EfficientNet starts from a good small network and <b>scales it up</b> to gain accuracy. TinyNAS does the reverse: it looks for the best network that <b>fits</b> in a microcontroller memory budget. The two share one point: they play with width and resolution. TinyNAS borrows this in its step 1, but it keeps the families that fit in memory instead of growing without limit.</p>
+<p><b>In our work: not applied.</b> Choice no. 10 of the table below cites the EfficientNet slide, but what was done is a <b>hand-made grid of three candidates</b>: m, l and xl. They change width and the number of context blocks (4, 8 and 12) together, at a fixed resolution of 1 024 px. There are no α, β, γ factors and no FLOPs constraint, and xl was never trained. The slide is therefore cited for comparison, not as a method that was followed.</p>
+</div>
+
+<div class="defile tableau"><table><thead><tr><th class=g>Name</th><th class=g>What it is</th><th class=g>Used for</th><th class=g>In our work</th></tr></thead><tbody>
+<tr><td class=g>MCUNet</td><td class=g>TinyNAS + TinyEngine</td><td class=g>running a network on a microcontroller</td><td class=g>search half in progress (A, B); engine not done</td></tr>
+<tr><td class=g>TinyNAS</td><td class=g>two-step architecture search, under a memory budget</td><td class=g>choosing the network that fits</td><td class=g>step 1 computed; step 2: short runs finished, A and B in progress</td></tr>
+<tr><td class=g>Once-for-All</td><td class=g>a weight-sharing supernetwork, trained once</td><td class=g>extracting sub-networks without retraining them from scratch</td><td class=g>it is the method of step 2 of A and B</td></tr>
+<tr><td class=g>EfficientNet</td><td class=g>B0 network + compound scaling rule</td><td class=g>scaling up a network to gain accuracy</td><td class=g>not applied; cited in choice no. 10 for comparison</td></tr>
+</tbody></table></div>
+<h4>4. FLOPs or FLOPS: two different things</h4>
+<div class="lecture">
+<p><b>FLOPs</b> (lowercase s) = number of floating-point operations for <b>one</b> inference. It is a property of the <b>network</b>: the course speaks of models “larger than 32M FLOPs” (<span class="ref-cours" title="Lec10-MCUNet, p. 45">Lec10-MCUNet, p. 45</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints. 1. Automated search space optimization”)). <b>FLOPS</b> (uppercase S) = operations per <b>second</b>. It is a property of the <b>hardware</b>: “Cloud AI (10<sup>12</sup> FLOPS)” (<span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 39">Lec08-Neural-Architecture-Search-II, p. 39</span> (Lec08, slide “Diverse Platforms and Efficiency Constraints”)). Careful, the course is not always consistent: <span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 3">Lec09-Knowledge-Distillation, p. 3</span> (Lec09, slide “Challenge: limited hardware resources”) writes “MFLOPs” in a hardware row.</p>
+<p><b>The link between the two.</b> Inferences per second ≈ useful FLOPS of the hardware ÷ FLOPs per inference. This only holds when computation dominates. If memory is the limit (reading weights and activations), throughput is lower, and reducing FLOPs is not enough. In our work, we count in MACs: one multiply-add, about 2 FLOPs (<a href="#macs-pic">chapter 2g</a>).</p>
+</div>
+
+<h4>5. What does “×2 FLOPs” mean for EfficientNet?</h4>
+<div class="lecture">
+<p><b>A network twice as costly</b>: each step φ gives a bigger network, with more parameters and about twice as much computation per image. It is <b>not</b> a speed gain at equal size. The goal is accuracy: according to the paper, B7 is much more accurate than B0, and much heavier.</p>
+<p><b>The useful lesson for TinyML.</b> For a given budget, it is better to spread the size across depth, width and resolution <b>together</b> than to push a single knob. The rule also works downwards (negative φ), but that is not how the paper uses it. In MCUNet, this role is played by <b>step 1 of TinyNAS</b>: it chooses the resolution R and the width multiplier W of the search space under the memory constraint (<span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints. Example: how to scale the MBNet-alike search space?”)). The project did it (<code>tinynas_step1_2w.py</code>, W = 0.4 for the encoder, chapter <a href="#tinynas-etape1">2d</a>).</p>
+<p><b>Consequence.</b> We do <b>not</b> do “MCUNet then EfficientNet”: step 1 of TinyNAS already plays the role of scaling, but in the “make it fit” direction.</p>
+</div>
+
+<h4>6. The ideal pipeline of the course, step by step</h4>
+<figure class="boite defile">
+<svg viewBox="0 0 960 170" role="img" aria-labelledby="svgpipeline-t" style="width:100%;height:auto;font-family:var(--f-display)">
+<title id="svgpipeline-t">TinyML pipeline of the course: status of each step in our work</title>
+<defs><marker id="fl-pipeline" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--muted)"/></marker></defs>
+<rect x="10" y="15" width="160" height="50" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="90" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">1. Hardware budget</text>
+<path d="M170 40 H200" stroke="var(--muted)" marker-end="url(#fl-pipeline)"/>
+<rect x="200" y="15" width="160" height="50" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="280" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">2. TinyNAS, step 1</text>
+<path d="M360 40 H390" stroke="var(--muted)" marker-end="url(#fl-pipeline)"/>
+<rect x="390" y="15" width="160" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="470" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">3. TinyNAS, step 2</text>
+<path d="M550 40 H580" stroke="var(--muted)" marker-end="url(#fl-pipeline)"/>
+<rect x="580" y="15" width="160" height="50" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="660" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">4. Patches in the search</text>
+<path d="M740 40 H770" stroke="var(--muted)" marker-end="url(#fl-pipeline)"/>
+<rect x="770" y="15" width="160" height="50" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/><text x="850" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">5. Distillation</text>
+<rect x="10" y="95" width="160" height="50" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="90" y="125" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">6. NetAug</text>
+<path d="M170 120 H200" stroke="var(--muted)" marker-end="url(#fl-pipeline)"/>
+<rect x="200" y="95" width="160" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="280" y="125" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">7. Pruning</text>
+<path d="M360 120 H390" stroke="var(--muted)" marker-end="url(#fl-pipeline)"/>
+<rect x="390" y="95" width="160" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="470" y="125" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">8. int8 QAT</text>
+<path d="M550 120 H580" stroke="var(--muted)" marker-end="url(#fl-pipeline)"/>
+<rect x="580" y="95" width="160" height="50" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="660" y="125" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">9. TinyEngine</text>
+<path d="M740 120 H770" stroke="var(--muted)" marker-end="url(#fl-pipeline)"/>
+<rect x="770" y="95" width="160" height="50" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/><text x="850" y="125" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">10. Real hardware</text>
+<path d="M890 65 V80 H90 V95" fill="none" stroke="var(--muted)" marker-end="url(#fl-pipeline)"/>
+</svg>
+<figcaption>The TinyML pipeline of the course, left to right, then on the next row. Green: done. Blue: in progress or partly done. Orange: not done. Status on December 10, 2026.</figcaption>
+</figure>
+<div class="defile tableau"><table><thead><tr><th class=g>Step</th><th class=g>Slides</th><th class=g>Status in our work</th><th class=g>Source</th></tr></thead><tbody>
+<tr><td class=g>1. Hardware budget: flash (weights) and SRAM (activation peak), latency</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 22">Lec10-MCUNet, p. 22</span> (Lec10, slide “Running CNNs on Microcontrollers: A simplified method to estimate memory usage”)</td><td class=g><span class="etat ok">done</span>: budget of the 1 M (1 005 150 parameters, peak of 335 544 320 bytes); latency not constrained</td><td class=g>chapter <a href="#epoques-ofa">2h</a></td></tr>
+<tr><td class=g>2. TinyNAS, step 1: choose R and W of the space by FLOPs</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 44">Lec10-MCUNet, p. 44</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints. 1. Automated search space optimization”)</td><td class=g><span class="etat ok">done</span> (computation, no training)</td><td class=g>chapter <a href="#tinynas-etape1">2d</a></td></tr>
+<tr><td class=g>3. TinyNAS, step 2: Once-for-All supernetwork, then evolutionary search under SRAM peak, latency and flash</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 48">Lec10-MCUNet, p. 48</span> (Lec10, slide “TinyNAS: Two-Stage NAS for Tiny Memory Constraints. 2. Resource-constrained model specialization”); <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 41">Lec08-Neural-Architecture-Search-II, p. 41</span> (Lec08, slide “Once-for-All Network”); <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 16">Lec08-Neural-Architecture-Search-II, p. 16</span> (Lec08, slide “Efficiently Search on Target Task &amp; Hardware”)</td><td class=g><span class="etat part">in progress</span>: short runs finished, A and B in progress; budget on parameters and peak, no latency</td><td class=g>chapter <a href="#epoques-ofa">2h</a></td></tr>
+<tr><td class=g>4. MCUNetV2 patch-based inference <b>inside</b> the search</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 65">Lec10-MCUNet, p. 65</span> (Lec10, slide “MCUNetV2: Patch-based Inference. 3. Joint Automated Search for Optimization”)</td><td class=g><span class="etat non">not done</span>: patches coded for the prefix only, outside the search</td><td class=g>choice no. 6 below</td></tr>
+<tr><td class=g>5. Distillation from a large teacher</td><td class=g><span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 17">Lec09-Knowledge-Distillation, p. 17</span> (Lec09, slide “What to match? 3. Intermediate features”)</td><td class=g><span class="etat ok">done</span>: cascade 305 M → 3.37 M → small students</td><td class=g>chapter <a href="#distillation-simple">2a</a></td></tr>
+<tr><td class=g>6. NetAug for small models</td><td class=g><span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 70">Lec09-Knowledge-Distillation, p. 70</span> (Lec09, slide “Network Augmentation”)</td><td class=g><span class="etat non">not done</span></td><td class=g>no script contains “NetAug”</td></tr>
+<tr><td class=g>7. Optional pruning, then retraining</td><td class=g><span class="ref-cours" title="Lec03-Pruning-I, p. 1">Lec03-Pruning-I, p. 1</span> (Lec03, slide “Pruning and Sparsity, Part I”)</td><td class=g><span class="etat part">partly</span>: without retraining, then a short 2-epoch fine-tuning; long fine-tuning not done</td><td class=g><a href="#quantif">section 9a</a></td></tr>
+<tr><td class=g>8. Quantization-aware training (QAT) in int8, BatchNorm folded</td><td class=g><span class="ref-cours" title="Lec06-Quantization-II, p. 46">Lec06-Quantization-II, p. 46</span> (Lec06, slide “Quantization-Aware Training”)</td><td class=g><span class="etat part">partly</span>: post-training int8 (simulated, then actual with ONNX Runtime); BatchNorm folded (<code>fold_bn</code>); QAT tried in 4 bits over 2 epochs, not in int8. Slide on BatchNorm folding: not found in the decks read</td><td class=g><a href="#quantif">section 9a</a>, <a href="#fp32-int8">section 5</a></td></tr>
+<tr><td class=g>9. TinyEngine: compilation, in-place computation, patches, tiles</td><td class=g><span class="ref-cours" title="Lec11-TinyEngine, p. 59">Lec11-TinyEngine, p. 59</span> (Lec11, slide “In-place Depth-wise Convolution”)</td><td class=g><span class="etat non">not done</span></td><td class=g>no compiled engine in the code</td></tr>
+<tr><td class=g>10. Measurement on the real hardware</td><td class=g>—</td><td class=g><span class="etat non">not done</span>: no result on a microcontroller or on a Raspberry Pi</td><td class=g><a href="#suite">Next steps</a></td></tr>
+</tbody></table></div>
+<div class="alerte lecture"><p><b>What TinyNAS gives, and what it does not.</b> TinyNAS returns the best network <b>under a budget</b>. It does not say which is the smallest network that reaches a target accuracy. For that, the search must be rerun at several budgets to trace the accuracy / size curve: this is feasible with the same supernetwork (one search per budget), but it has not been done.</p></div>
+
+<p class="note">Answers given to the owner in the conversation of the evening of December 9, written here on December 10, 2026. Slides read again with <code>pdftotext</code>.</p>
+
 
 <h3>The encoder, layer by layer</h3>
 <div class="lecture"><p>Code: <code>MCUEncoder</code> (<code>search_mcu_warg.py</code>, lines 57 to 101). The widths come from the <code>ARCHITECTURES</code> table (lines 45 to 52). Each “block” is a <code>InvertedBlock</code> (<code>distill_tinymoon.py</code>, lines 45 to 65): a 1×1 convolution that widens the channels by a factor t, a 3×3 <i>depthwise</i> convolution (one filter per channel), then a linear 1×1 convolution that narrows them again. The counts were redone on CPU on December 9 with <code>adapter_warg(None, arch, …)</code>. The totals equal those of the <code>profiles.json</code> files (3 371 858; 1 005 150) and of section 3 (757 992).</p></div>
@@ -441,7 +579,7 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 <tr><td>7</td><td class=g>Capacity concentrated at stride 16</td><td class=g>no other distribution; checked: 88 to 90% of the CNN parameters</td><td class=g><span class="etat part">source</span> (MCUNetV2 redistribution)</td><td class=g>effect on accuracy not measured</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 63">Lec10, p. 63</span> and 64; p. 49</td></tr>
 <tr><td>8</td><td class=g>4 context blocks (8 for l, 12 for xl)</td><td class=g>m versus l at 1024 px (<code>mcu-warg-fixed-grid</code>). m: stopped at epoch 5, Moon_7 0.25 / 0.50 / 0.66 m. l: Moon_7 median from 70.8 to 0.44 m depending on the epoch. xl: never trained (<code>stops.json</code>).</td><td class=g>4 = <span class="etat ok">constraint</span> (#4); m chosen on a <span class="etat ok">measurement</span> with one seed</td><td class=g>the gap comes mostly from BN instability, which these runs do not separate from depth</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 43">Lec10, p. 43</span></td></tr>
 <tr><td>9</td><td class=g>Expansion 1, 2, then 3 everywhere (4 for l and xl)</td><td class=g>no run at equal width</td><td class=g><span class="etat non">arbitrary</span>. MobileNetV2 uses 6, and MCUNetV2 recommends a low expansion in the middle and a high one at the end. Here it stays at 3.</td><td class=g>not measured</td><td class=g><span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 28">Lec07, p. 28</span>; <span class="ref-cours" title="Lec10-MCUNet, p. 70">Lec10, p. 70</span> and 71</td></tr>
-<tr><td>10</td><td class=g>Widths of the 3.37 M: 24 / 32 / 96 / 192</td><td class=g>grid of 3 candidates: m; l (32 / 48 / 160 / 320); xl (48 / 64 / 256 / 512)</td><td class=g><span class="etat non">arbitrary</span> values; choice of m <span class="etat ok">measured</span> (#8)</td><td class=g>3 candidates, one seed</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10, p. 39</span> to 41; <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 62">Lec07, p. 62</span></td></tr>
+<tr><td>10</td><td class=g>Widths of the 3.37 M: 24 / 32 / 96 / 192</td><td class=g>hand-made grid of 3 candidates: m; l (32 / 48 / 160 / 320); xl (48 / 64 / 256 / 512). This is not EfficientNet compound scaling: no α, β, γ factors, no FLOPs constraint, fixed resolution (<a href="#reponses-mcunet">details</a>)</td><td class=g><span class="etat non">arbitrary</span> values; choice of m <span class="etat ok">measured</span> (#8)</td><td class=g>3 candidates, one seed</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10, p. 39</span> to 41; <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 62">Lec07, p. 62</span></td></tr>
 <tr><td>11</td><td class=g>Widths of the 1 M: 16 / 24 / 64 / 112, tokens of 256, DPT 40</td><td class=g>A 500 k trained at the same time: 98.0% at epoch 7, very unstable (<code>mcu-warg-compact</code>). The weight budget (4.1 MiB) just lets the 1 M through (4 020 600 bytes).</td><td class=g><span class="etat non">arbitrary / not found</span></td><td class=g>not measured</td><td class=g><span class="ref-cours" title="Lec10-MCUNet, p. 46">Lec10, p. 46</span> and 47</td></tr>
 <tr><td>12</td><td class=g>Widths of the 758 k: 12 / 20 / 48 / 96, tokens of 192, DPT 36</td><td class=g>Added in commit <code>9a9c28d</code>. Only written trace: “758 k as an intermediate size” (<code>history/JOURNAL.md</code>).</td><td class=g><span class="etat non">arbitrary / not found</span></td><td class=g>Same architecture, Moon_8 P95 of 64.8 m without fine-tuning and 1.29 m after: the recipe matters more than the width.</td><td class=g>—</td></tr>
 <tr><td>13</td><td class=g>Narrow students: copy of the <b>first</b> channels of the 3.37 M (<code>init_channels</code>)</td><td class=g>no other initialization</td><td class=g><span class="etat non">arbitrary</span>, and <b>different from the course</b>, which sorts channels by importance</td><td class=g>not measured</td><td class=g><span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 66">Lec08, p. 66</span>; <span class="ref-cours" title="Lec03-Pruning-I, p. 51">Lec03, p. 51</span></td></tr>
@@ -457,17 +595,17 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 <div class="defile tableau"><table><thead><tr><th class=g>What we did (or not)</th><th class=g>Lecture · deck · file · slide</th><th class=g>What the slide says</th></tr></thead><tbody>
 <tr><td class=g>Inverted block (#2), expansion (#9)</td><td class=g>Lec07 · Neural Architecture Search I · <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 28">Lec07-Neural-Architecture-Search-I, p. 28</span> · p. 28 to 30</td><td class=g>“MobileNetV2: inverted bottleneck block”: N → N×6 → N</td></tr>
 <tr><td class=g>Memory model of the filter (#17)</td><td class=g>Lec10 · MCUNet and TinyML · <span class="ref-cours" title="Lec10-MCUNet, p. 22">Lec10-MCUNet, p. 22</span> · p. 22 and 23</td><td class=g>“Flash Usage = model size”; “SRAM usage = Input activation + output activation”</td></tr>
-<tr><td class=g>What MCUNet adds (not done)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 25">Lec10-MCUNet, p. 25</span> · p. 25 and 26</td><td class=g>“MobileNetV2 reduces only model size but not peak activation size”</td></tr>
+<tr><td class=g>What MCUNet adds: searching under an activation-peak budget (in progress: run A, <a href="#canaux-dpt">2i</a>)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 25">Lec10-MCUNet, p. 25</span> · p. 25 and 26</td><td class=g>“MobileNetV2 reduces only model size but not peak activation size”</td></tr>
 <tr><td class=g>TinyNAS: width W × resolution R (#10, #11, #15)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39</span> · p. 39 to 41, 43</td><td class=g>“scale the MBNet-alike search space by using different resolution R and width multiplier W”</td></tr>
-<tr><td class=g>TinyNAS: choosing the space by FLOPs (not done)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 44">Lec10-MCUNet, p. 44</span> · p. 44 and 45</td><td class=g>“Larger FLOPs -&gt; Larger model capacity -&gt; More likely to give higher accuracy”</td></tr>
+<tr><td class=g>TinyNAS: choose the space by FLOPs (done, as a computation: <a href="#tinynas-etape1">2d</a>)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 44">Lec10-MCUNet, p. 44</span> · p. 44 and 45</td><td class=g>“Larger FLOPs -&gt; Larger model capacity -&gt; More likely to give higher accuracy”</td></tr>
 <tr><td class=g>Flash and SRAM: trends (#11, #15)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 47">Lec10-MCUNet, p. 47</span> · p. 47</td><td class=g>“Flash increases … larger channel, smaller resolution”; “SRAM increases … larger resolution”</td></tr>
-<tr><td class=g>Super-network (not done)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 48">Lec10-MCUNet, p. 48</span> · p. 48</td><td class=g>“One-shot NAS through weight sharing”</td></tr>
+<tr><td class=g>Supernetwork (short runs finished, runs A and B in progress: <a href="#epoques-ofa">2h</a>)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 48">Lec10-MCUNet, p. 48</span> · p. 48</td><td class=g>“One-shot NAS through weight sharing”</td></tr>
 <tr><td class=g>Patch-based inference (#6, coded, not used)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 54">Lec10-MCUNet, p. 54</span> · p. 54, 55, 57 and 58</td><td class=g>MobileNetV2 goes from 1 372 to 172 kB</td></tr>
 <tr><td class=g>Halo (#6)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 59">Lec10-MCUNet, p. 59</span> · p. 59 to 62</td><td class=g>“halo leads to repeated computation”</td></tr>
 <tr><td class=g>Receptive field redistribution (#7)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 63">Lec10-MCUNet, p. 63</span> · p. 63 and 64</td><td class=g>“Network Redistribution to Reduce Overhead”</td></tr>
 <tr><td class=g>Joint search of architecture and scheduling (not done)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 65">Lec10-MCUNet, p. 65</span> · p. 65</td><td class=g>“Joint Automated Search”: #layers, #channels, #patches</td></tr>
 <tr><td class=g>MCUNetV2 rules (#6, #9, #15)</td><td class=g>Lec10 · <span class="ref-cours" title="Lec10-MCUNet, p. 69">Lec10-MCUNet, p. 69</span> · p. 69 to 72</td><td class=g>small kernel in the patch-based stage; low expansion in the middle and high at the end; higher resolution</td></tr>
-<tr><td class=g>Compound scaling (#10)</td><td class=g>Lec07 · <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 62">Lec07-Neural-Architecture-Search-I, p. 62</span> · p. 62</td><td class=g>EfficientNet, “compound scaling on depth, width and resolution”</td></tr>
+<tr><td class=g>EfficientNet compound scaling: <b>not applied</b>, cited for comparison in choice no. 10 (<a href="#reponses-mcunet">why</a>)</td><td class=g>Lec07 · <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 62">Lec07-Neural-Architecture-Search-I, p. 62</span> · p. 62</td><td class=g>EfficientNet, “compound scaling on depth, width and resolution”; grid on α, β, γ to double the FLOPs</td></tr>
 <tr><td class=g>Sorting channels before shrinking (#13, deviation)</td><td class=g>Lec08 · Neural Architecture Search II · <span class="ref-cours" title="Lec08-Neural-Architecture-Search-II, p. 66">Lec08-Neural-Architecture-Search-II, p. 66</span> · p. 66</td><td class=g>“Keep the most important channels when shrinking via channel sorting”</td></tr>
 <tr><td class=g>Importance of a channel (#13)</td><td class=g>Lec03 · Pruning I · <span class="ref-cours" title="Lec03-Pruning-I, p. 51">Lec03-Pruning-I, p. 51</span> · p. 51</td><td class=g>per-channel scaling factor (Network Slimming)</td></tr>
 <tr><td class=g>Adapter to align the shapes (#5)</td><td class=g>Lec09 · Knowledge Distillation · <span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 16">Lec09-Knowledge-Distillation, p. 16</span> · p. 16</td><td class=g>FitNets, slide “Matching intermediate weights”: “An FC layer used to align the shapes of teacher and student weights”; “a L2 loss between teacher weights and student weights (linear transformation is applied to match the dimensionalities)”. The slide talks about weights; our adapter projects maps: same idea of linear alignment.</td></tr>
@@ -490,7 +628,7 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 
 
 <section id="questions-9dec">
-  <p class="eyebrow">2 quater · Owner's questions, December 9, 2026</p>
+  <p class="eyebrow">2c · Owner's questions, December 9, 2026</p>
   <h2>Why not TinyNAS? How are the losses computed? Why stop at epoch 5?</h2>
 <div class="verdict lecture">
 <p><b>In five sentences.</b></p>
@@ -510,7 +648,7 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 <li><b>Step 1, choose the space.</b> The input resolution R and a width multiplier W are varied. For each pair (R, W), networks are sampled at random and only those that fit in the SRAM and flash of the target microcontroller are kept. The space whose admissible networks have the most FLOPs is then retained. Slides: <span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39</span> (Lec10, slide “TinyNAS … how to scale the MBNet-alike search space?”); <span class="ref-cours" title="Lec10-MCUNet, p. 44">Lec10-MCUNet, p. 44</span> (Lec10, slide “TinyNAS … 1. Automated search space optimization”).</li>
 <li><b>Step 2, specialize.</b> A weight-sharing super-network is trained, then the best sub-network that meets the constraint is searched for. Slide: <span class="ref-cours" title="Lec10-MCUNet, p. 48">Lec10-MCUNet, p. 48</span> (Lec10, slide “TinyNAS … 2. Resource-constrained model specialization (One-shot NAS through weight sharing)”).</li>
 </ul>
-<p><b>What was done instead.</b> A manual and very reduced version of step 1. The script is called <code>search_mcu_warg.py</code>. It takes three hand-written candidates (m, l, xl), measures their memory and applies a budget filter of 160 MiB of weights, which rejected no candidate. There was neither a super-network nor a search. The details are in <a href="#choix-cnn">chapter 2 ter</a>, choices no. 8, 10 and 17.</p>
+<p><b>What was done instead.</b> A manual and very reduced version of step 1. The script is called <code>search_mcu_warg.py</code>. It takes three hand-written candidates (m, l, xl), measures their memory and applies a budget filter of 160 MiB of weights, which rejected no candidate. There was neither a super-network nor a search. The details are in <a href="#choix-cnn">chapter 2b</a>, choices no. 8, 10 and 17.</p>
 <p><b>Why this choice, according to the traces.</b> The reason at the time of the choice was not found. Here are the file dates:</p>
 <ul class="serre">
 <li><code>distillation-trials/mcu-warg-profiles/</code>: Nov. 29, 05:38;</li>
@@ -523,7 +661,7 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 <div class="defile tableau"><table>
 <thead><tr><th>Argument</th><th class="g">Number</th><th class="g">Source</th></tr></thead>
 <tbody>
-<tr><td>TinyNAS searches in the encoder, but the cost is in the DPT head</td><td class="g">3.37 M: 141.3 GMAC in total, of which 16.5 for the CNN encoder and 121.7 for the DPT head. The CNN weighs 1.01 M of the 3.37 M parameters.</td><td class="g"><code>mcu.json</code> of the 3.37 M; <a href="#choix-cnn">2 ter</a></td></tr>
+<tr><td>TinyNAS searches in the encoder, but the cost is in the DPT head</td><td class="g">3.37 M: 141.3 GMAC in total, of which 16.5 for the CNN encoder and 121.7 for the DPT head. The CNN weighs 1.01 M of the 3.37 M parameters.</td><td class="g"><code>mcu.json</code> of the 3.37 M; <a href="#choix-cnn">2b</a></td></tr>
 <tr><td>No candidate fits in a real microcontroller, so step 1 has no admissible network to compare</td><td class="g">The 1 M has a layer of 84 MB in int8. The SRAM of an STM32F746 is 320 kB, i.e. 260 times less.</td><td class="g"><code>mcu.json</code>; <span class="ref-cours" title="Lec10-MCUNet, p. 22">Lec10-MCUNet, p. 22</span> (Lec10, slide “Flash Usage = model size; SRAM usage = input + output activation”)</td></tr>
 <tr><td>The noise from one epoch to the next is larger than the gaps between architectures, so a search would mostly rank noise</td><td class="g">Moon_7 P95 of the 1 M over four consecutive epochs: 0.61 → 38.6 → 0.52 → 31.3 m. A single seed everywhere.</td><td class="g"><code>Engaging · distillation-1m-1024-5ep-v1</code></td></tr>
 <tr><td>Cost of a single evaluation</td><td class="g">1 epoch of the 3.37 M at 1024 px takes 1 705 to 1 758 s, i.e. about 29 min on the GPU. 10 sub-networks × 5 epochs ≈ 24 h of GPU, even before the super-network, whose cost was not measured here.</td><td class="g"><code>duration_s</code> in <code>mcu-warg-m-1024-distilled/summary.json</code></td></tr>
@@ -535,7 +673,7 @@ Afterwards, SEPARATELY, on finished models (not in cascade):
 
 <h3 id="q-couches">Q2. Teacher 305 M, student 3.37 M: how each layer was decided</h3>
 <div class="lecture">
-<p>The 17 choices are detailed one by one in the <a href="#choix-cnn">table of chapter 2 ter</a>. Each carries a badge: measured, taken from a source, or arbitrary. In short, there are four families of choices.</p>
+<p>The 17 choices are detailed one by one in the <a href="#choix-cnn">table of chapter 2b</a>. Each carries a badge: measured, taken from a source, or arbitrary. In short, there are four families of choices.</p>
 <ol class="serre">
 <li><b>Imposed by WARG.</b> The teacher's DPT head is kept, and it reads tokens at stride 16, on a 64 × 64 grid and with 4 intermediate layers. The student therefore has 4 stride-2 downsamplings and 4 output taps. Its Linear + LayerNorm adapters bring its 192 channels to the teacher's 1 024 channels.</li>
 <li><b>Taken from the course.</b> The MobileNetV2 inverted block comes from <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 28">Lec07-Neural-Architecture-Search-I, p. 28</span> (Lec07, slide “MobileNetV2: inverted bottleneck block”). The short prefix with halo and the capacity placed at stride 16 come from MCUNetV2 (<span class="ref-cours" title="Lec10-MCUNet, p. 63">Lec10-MCUNet, p. 63</span> (Lec10, slide “Network Redistribution to Reduce Overhead”)). The adapter follows FitNets (<span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 16">Lec09-Knowledge-Distillation, p. 16</span> (Lec09, slide “Matching intermediate weights (FitNets)”)).</li>
@@ -553,10 +691,10 @@ Always with a single seed.</li>
 </div>
 
 <h3 id="q-supervision">Q3. The supervision loss: how it is computed</h3>
-<div class="lecture"><p>It is an NLL (negative log-likelihood), neither L1, nor L2, nor MSE. The step-by-step computation, the 1 025 and 4 097 candidates, the score of a candidate and the chance value 36.05 are explained in <a href="#p9-nll">chapter 2 septies</a>.</p></div>
+<div class="lecture"><p>It is an NLL (negative log-likelihood), neither L1, nor L2, nor MSE. The step-by-step computation, the 1 025 and 4 097 candidates, the score of a candidate and the chance value 36.05 are explained in <a href="#p9-nll">chapter 2f</a>.</p></div>
 
 <h3 id="q-cartes">Q4. The “map loss”: what it is</h3>
-<div class="lecture"><p>It is the imitation, 1 − cosine square by square. The target at each step, the link with FitNets and the difference with “fitness” are explained in <a href="#p9-imitation">chapter 2 septies</a>.</p></div>
+<div class="lecture"><p>It is the imitation, 1 − cosine square by square. The target at each step, the link with FitNets and the difference with “fitness” are explained in <a href="#p9-imitation">chapter 2f</a>.</p></div>
 
 <h3 id="q-instable">Q5. Why the loss decreases steadily while Moon_7 jumps around</h3>
 <div class="lecture">
@@ -730,7 +868,7 @@ Always with a single seed.</li>
 
 
 <section id="tinynas-etape1">
-  <p class="eyebrow">2 quinquies · TinyNAS study (step 1) · December 9, 2026</p>
+  <p class="eyebrow">2d · TinyNAS study (step 1) · December 9, 2026</p>
   <h2>If we applied TinyNAS step 1 to our student, which width and which resolution would we keep?</h2>
 <div class="verdict lecture">
 <p><b>Direct answer.</b> The lecture's rule keeps <b>W = 0.5 and R = 1024 px</b>. Its valid subnetworks average <b>37.7 GMAC</b>, against <b>53.6 GMAC</b> for the hand-designed 1 M: <b>30% less</b>. The peak activation memory is 268 MB, against 336 MB for the hand-designed 1 M. <b>81% of the compute is in the DPT head</b>, only 15% in the CNN that TinyNAS varies. So what is chosen is mostly the width of the DPT head and the resolution, not the CNN architecture.</p>
@@ -842,7 +980,7 @@ Always with a single seed.</li>
 </div>
 
 <h4>The real order: hand-designed first, TinyNAS afterwards</h4>
-<p>One must not tell the story as “we started with TinyNAS, then tried by hand”. It is the reverse, and the dates prove it. The hand-designed architecture existed on <b>November 29</b> (see <a href="#q-tinynas">Q1 of chapter 2 quater</a>). The first 1 M distilled from the 3.37 M dates from November 29 at 17:38 (commit <code>7599987</code> of <code>history/</code>). Both TinyNAS steps ran on <b>December 9</b>. TinyNAS is therefore an <b>after-the-fact check</b>: “had we followed the lecture's method, would we have found better, at equal size?”. The measured answer: less compute, but less accurate, on one seed.</p>
+<p>One must not tell the story as “we started with TinyNAS, then tried by hand”. It is the reverse, and the dates prove it. The hand-designed architecture existed on <b>November 29</b> (see <a href="#q-tinynas">Q1 of chapter 2c</a>). The first 1 M distilled from the 3.37 M dates from November 29 at 17:38 (commit <code>7599987</code> of <code>history/</code>). Both TinyNAS steps ran on <b>December 9</b>. TinyNAS is therefore an <b>after-the-fact check</b>: “had we followed the lecture's method, would we have found better, at equal size?”. The measured answer: less compute, but less accurate, on one seed.</p>
 
 <h4>TinyNAS in six sentences, for the oral presentation</h4>
 <ol>
@@ -876,7 +1014,7 @@ Always with a single seed.</li>
 <h4>The framework of the hand-made choices</h4>
 <p>It was not “a shot in the dark”: each trial followed a rule written in the code. However, <b>there was no systematic grid</b>. There were few trials, one seed each.</p>
 <ol>
-<li><b>The building block and the shape come from MCUNet.</b> We take the MobileNetV2 inverted block, a short high-resolution prefix and most of the capacity at stride 16 (see <a href="#choix-cnn">2 ter</a>).</li>
+<li><b>The building block and the shape come from MCUNet.</b> We take the MobileNetV2 inverted block, a short high-resolution prefix and most of the capacity at stride 16 (see <a href="#choix-cnn">2b</a>).</li>
 <li><b>Three sizes first, all with 1 024 token channels and 64 DPT channels.</b> These are m, l and xl (table <code>ARCHITECTURES</code>, <code>search_mcu_warg.py</code>, lines 47 to 49). They kept the teacher's DPT head as is. The smallest (m) became the 3.37 M.</li>
 <li><b>Then the 3.37 M is shrunk with three separate settings</b>: the encoder channels, the token channels and the DPT channels. This gives the 1 M (encoder 16/24/64/112, tokens 256, DPT 40), the 758 k (tokens 192, DPT 36) and the 500 k (tokens 128, DPT 28), lines 50 to 52.</li>
 <li><b>One constraint guides everything: same topology, fewer channels.</b> Only this shape lets <code>init_channels</code> copy the first channels of every layer of the 3.37 M. The student therefore starts with <i>all</i> its weights already trained.</li>
@@ -889,12 +1027,12 @@ Always with a single seed.</li>
 <ul>
 <li>The wider DPT head matters more than the encoder for accuracy. This is plausible, but not measured: it would take a two-knob TinyNAS (one W for the encoder, another for the DPT).</li>
 <li>The winner inherits fewer trained weights. Its 7×7 kernels and its ×4 expansion do not exist in the 3.37 M. At the start, their border and their extra channels are zero. The hand-designed model inherits everything.</li>
-<li>The supernetwork had only 5 epochs for its 4 phases. OFA uses many more: 605 ImageNet epochs (see <a href="#epoques-ofa">2i</a>).</li>
+<li>The supernetwork had only 5 epochs for its 4 phases. OFA uses many more: 605 ImageNet epochs (see <a href="#epoques-ofa">2h</a>).</li>
 <li>The fitness is measured on 200 pairs of a single scene (Moon_6). The ranking of the candidates could be different on Moon_7.</li>
 <li>A single seed: part of the gap may come from chance.</li>
 </ul>
 
-<p><b>What you can say in the oral presentation (true and defensible).</b> “We first designed the architecture by hand. We reused the building blocks of MCUNet and shrank a 3.37 M student with three settings: the channels of the encoder, of the tokens and of the DPT head. Then we applied TinyNAS, the lecture's method, with the same budget of 1 M parameters. It finds a network of the same size that computes 29% less, with an equivalent median error. But 5% of its localizations exceed 37 m of error in validation and 49 m in test, against 0.5 m and 1.4 m for the hand-designed model. One measured difference may explain it: with a single width multiplier, TinyNAS cannot give more channels to the DPT head than to the encoder. The hand-designed model can. (Since then, a two-knob TinyNAS removed this limit and gave the DPT 40 channels, like the hand-designed model: the error tail stayed, see <a href="#tinynas-2w">two-knob TinyNAS</a> and <a href="#canaux-dpt">2j</a>.) We have only one seed and a supernetwork trained briefly, so we do not conclude that TinyNAS is worse in general.”</p>
+<p><b>What you can say in the oral presentation (true and defensible).</b> “We first designed the architecture by hand. We reused the building blocks of MCUNet and shrank a 3.37 M student with three settings: the channels of the encoder, of the tokens and of the DPT head. Then we applied TinyNAS, the lecture's method, with the same budget of 1 M parameters. It finds a network of the same size that computes 29% less, with an equivalent median error. But 5% of its localizations exceed 37 m of error in validation and 49 m in test, against 0.5 m and 1.4 m for the hand-designed model. One measured difference may explain it: with a single width multiplier, TinyNAS cannot give more channels to the DPT head than to the encoder. The hand-designed model can. (Since then, a two-knob TinyNAS removed this limit and gave the DPT 40 channels, like the hand-designed model: the error tail stayed, see <a href="#tinynas-2w">two-knob TinyNAS</a> and <a href="#canaux-dpt">2i</a>.) We have only one seed and a supernetwork trained briefly, so we do not conclude that TinyNAS is worse in general.”</p>
 
 <div class="alerte lecture">
 <p><b>Direct answer.</b> Step 2 ran to completion on Engaging (one L40S GPU). It found a subnetwork of <b>1 002 514 parameters</b> that computes <b>37.85 GMAC</b>, against 53.62 GMAC for the hand-designed 1 M: <b>29.4% less compute</b>. But it is <b>less accurate</b> than the hand-designed 1 M (the “control”) on both scenes. At its best epoch (4), it has a comparable median (0.233 m against 0.223 m on Moon_7), but a <b>tail of gross failures</b>: P95 of 36.9 m on Moon_7 and 49.0 m on Moon_8, against 0.52 m and 1.44 m for the control.</p>
@@ -981,7 +1119,7 @@ Always with a single seed.</li>
 
 
 <section id="bloc-inverse">
-  <p class="eyebrow">2 sexies · Owner's question, December 9, 2026</p>
+  <p class="eyebrow">2e · Owner's question, December 9, 2026</p>
   <h2>The “inverted block” (inverted bottleneck): inverted relative to what, why, and why not the other one?</h2>
 <div class="verdict lecture">
 <p><b>In four sentences.</b></p>
@@ -1068,7 +1206,7 @@ Always with a single seed.</li>
 <div class="lecture">
 <p><b>What the table says.</b> With equal weights, the ResNet bottleneck puts 77% of its weights in the 3×3. It can give it only 82 channels, because doubling the channels quadruples this cost. The inverted block spends almost everything in the two 1×1s. Its 3×3 works on <b>336 channels</b> for only 3 024 weights. The non-inverted version with depthwise is very cheap, but its 3×3 has only 37 filters of 9 weights: this is the “low capacity” case of the slides.</p>
 <p><b>The price paid:</b> memory. The peak of one layer of the inverted block (10.5 MB) is 3.5× that of the ResNet bottleneck (3.0 MB). The course shows it at the scale of a whole network (<span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 31">Lec07-Neural-Architecture-Search-I, p. 31 “MobileNetV2: inverted bottleneck block”</span>): in int8 inference, MobileNetV2-0.75 has <b>4.6× fewer weights</b> than ResNet-18, but a peak activation only <b>1.8× smaller</b>. This is the problem MCUNet tackles next: on a microcontroller, activation memory blocks before the weights do.</p>
-<p><b>In our case, this price is not the main bottleneck.</b> The TinyNAS step 1 study (<a href="#tinynas-etape1">2 quinquies</a>) always finds the memory peak in the DPT head, never in the encoder's inverted blocks. Our expansions are also smaller than MobileNetV2's ×6: ×1 in the details block, ×2 in the first downsampling block, ×3 elsewhere (<code>ARCHITECTURES</code> table, <code>search_mcu_warg.py</code>).</p>
+<p><b>In our case, this price is not the main bottleneck.</b> The TinyNAS step 1 study (<a href="#tinynas-etape1">2d</a>) always finds the memory peak in the DPT head, never in the encoder's inverted blocks. Our expansions are also smaller than MobileNetV2's ×6: ×1 in the details block, ×2 in the first downsampling block, ×3 elsewhere (<code>ARCHITECTURES</code> table, <code>search_mcu_warg.py</code>).</p>
 </div>
 
 <h3>5. Why not take it non-inverted?</h3>
@@ -1076,7 +1214,7 @@ Always with a single seed.</li>
 <ul class="serre">
 <li><b>ResNet bottleneck (full 3×3):</b> possible, it would run. But for an equal weight budget, the 3×3 sees only 82 channels instead of 336. Each extra channel would have to be paid for squared. This is the course's cost argument (p. 28 to 30). <b>Accuracy not measured in this project.</b></li>
 <li><b>Non-inverted with depthwise (wide → narrow → wide):</b> it would combine both weaknesses. An already weak depthwise, on even fewer channels (37), and a ReLU applied in the narrow space (the paper's argument). This is precisely the configuration MobileNetV2 wanted to avoid.</li>
-<li><b>The real reason for our choice is the borrowing:</b> the search space of MCUNet and TinyNAS is made of MobileNetV2 blocks (“MBNet-alike search space”, <span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39 “TinyNAS: Two-Stage NAS for Tiny Memory Constraints”</span>). Taking the same building block made it possible to follow the course's method. The table in <a href="#choix-cnn">chapter 2 ter</a> already says so: “no other building block tried”, “not measured”.</li>
+<li><b>The real reason for our choice is the borrowing:</b> the search space of MCUNet and TinyNAS is made of MobileNetV2 blocks (“MBNet-alike search space”, <span class="ref-cours" title="Lec10-MCUNet, p. 39">Lec10-MCUNet, p. 39 “TinyNAS: Two-Stage NAS for Tiny Memory Constraints”</span>). Taking the same building block made it possible to follow the course's method. The table in <a href="#choix-cnn">chapter 2b</a> already says so: “no other building block tried”, “not measured”.</li>
 </ul>
 </div>
 <p class="note">Added on December 9, 2026. Origin of each idea: inverted shape, weakness of the depthwise and linear cost → course (Lec07-Neural-Architecture-Search-I, p. 28 to 30); memory cost → course (p. 31); linear projection → MobileNetV2 paper (Sandler et al., 2018), outside the slides; figures in the table → calculation of December 9 on the real block; accuracy of another building block → nothing measured. Insertion script: <code>history/add_inverted_block.py</code>.</p>
@@ -1085,10 +1223,10 @@ Always with a single seed.</li>
 
 
 <section id="pertes-schema">
-  <p class="eyebrow">2 septies · Owner's questions, December 9, 2026</p>
+  <p class="eyebrow">2f · Owner's questions, December 9, 2026</p>
   <h2>The losses, the stopping and the diagram of each stage, explained from the beginning</h2>
 <div class="verdict lecture">
-<p><b>This chapter replaces the explanations of the losses in chapters <a href="#distillation-simple">2 bis</a> and <a href="#questions-9dec">2 quater</a>.</b> Those were not clear enough. They now point here.</p>
+<p><b>This chapter replaces the explanations of the losses in chapters <a href="#distillation-simple">2a</a> and <a href="#questions-9dec">2c</a>.</b> Those were not clear enough. They now point here.</p>
 <ol class="serre">
 <li><b>The “supervision loss” is the NLL alone</b>, not the total loss. It equals −log(probability given to the true position), summed over 5 groups of candidates. A network that answers at random gets 36.05 (<a href="#p9-nll">§ 1</a>).</li>
 <li><b>The imitation equals 1 − cosine</b>, square by square, between what the student outputs and what the teacher outputs at the same place in the image (<a href="#p9-imitation">§ 2</a>).</li>
@@ -1134,7 +1272,7 @@ Always with a single seed.</li>
 <p style="text-align:center;font:600 17px var(--f-display)">imitation = mean over 4 taps × 2 images of [ 1 − mean over 4 096 squares of cos(<b>a</b>, <b>b</b>) ]</p>
 <p>The 2 images are the rover and the top-down map, which makes 8 comparisons (<code>fmap_loss</code>, <code>search_mcu_warg.py:453-463</code>). Measured values (epoch means, <code>summary.json</code>): 3.37 M, from 0.962 (epoch 1) to 0.545 (epoch 5); 1 M, from 0.375 to 0.321 (epoch 4); 758 k, from 0.434 to 0.351 (epoch 4). The 1 M and the 758 k start low because they inherit the channels of the 3.37 M.</p>
 <p><b>FitNets, where the adapter comes from.</b> FitNets (Romero et al., ICLR 2015) trains a thin student to imitate an intermediate layer of the teacher. Since the widths differ, it adds a <b>regressor</b> (a small learned layer) that projects the student into the teacher's space. The loss is an <b>L2</b>: <span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 16">Lec09-Knowledge-Distillation, p. 16</span> (Lec09, slide “Matching intermediate weights”). Our Linear + LayerNorm adapter in stage A plays this regressor role. The difference: we use <b>1 − cosine instead of L2</b>. The lecture also talks about aligning distributions of feature maps (MMD): <span class="ref-cours" title="Lec09-Knowledge-Distillation, p. 18">Lec09-Knowledge-Distillation, p. 18</span> (Lec09, slide “Matching intermediate features”). The cosine does not come from the slides, and <b>the reason for this choice was not found</b>. Its effect: it ignores the length of the vectors. DINOv3 vectors are large, and an L2 would mostly have punished the scale gap.</p>
-<p><b>“FitNets” is not “fitness”.</b> The two words look alike but are unrelated. The <i>fitness</i> is the score that an <b>evolutionary search</b> gives to each candidate architecture to decide which ones to keep: <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 68">Lec07-Neural-Architecture-Search-I, p. 68</span> (Lec07, slide “Evolutionary search: fitness function”). In this project, it appears only in the TinyNAS study (<a href="#tinynas-etape2">2 quinquies</a>, step 2, launched and finished on December 9: fitness = error on 200 pairs of Moon_6). FitNets, on the other hand, is a distillation method.</p>
+<p><b>“FitNets” is not “fitness”.</b> The two words look alike but are unrelated. The <i>fitness</i> is the score that an <b>evolutionary search</b> gives to each candidate architecture to decide which ones to keep: <span class="ref-cours" title="Lec07-Neural-Architecture-Search-I, p. 68">Lec07-Neural-Architecture-Search-I, p. 68</span> (Lec07, slide “Evolutionary search: fitness function”). In this project, it appears only in the TinyNAS study (<a href="#tinynas-etape2">2d</a>, step 2, launched and finished on December 9: fitness = error on 200 pairs of Moon_6). FitNets, on the other hand, is a distillation method.</p>
 </div>
 
 <h3 id="p9-kl">3. The KL of the cascade</h3>
@@ -1165,18 +1303,18 @@ Always with a single seed.</li>
 <tr><td>1 M, epoch 4 (the kept epoch)</td><td>23.135</td><td>4 × 0.321 = 1.286</td><td>2.301</td><td><b>26.72</b></td><td>87%</td></tr>
 <tr><td>3.37 M, epoch 5 (stage A)</td><td>23.736</td><td>4 × 0.545 = 2.179</td><td>—</td><td><b>25.92</b></td><td>92%</td></tr>
 </tbody></table></div>
-<p>At each step, this total loss is differentiated with respect to the weights of the <b>student only</b>, and they are corrected a little (AdamW, lr 1e-4 for A, B and B', 3e-5 for C and D). The teacher is frozen: <code>requires_grad_(False)</code>, and its targets are computed without gradient. In the diagram below, this gradient path is in pink dashes. The imitation weight 4.0 is also “arbitrary / not found” (<a href="#choix-cnn">2 ter</a>).</p>
+<p>At each step, this total loss is differentiated with respect to the weights of the <b>student only</b>, and they are corrected a little (AdamW, lr 1e-4 for A, B and B', 3e-5 for C and D). The teacher is frozen: <code>requires_grad_(False)</code>, and its targets are computed without gradient. In the diagram below, this gradient path is in pink dashes. The imitation weight 4.0 is also “arbitrary / not found” (<a href="#choix-cnn">2b</a>).</p>
 <p><b>Vocabulary.</b> “Supervision loss” or “supervised loss” (<code>supervised_loss</code> in the <code>summary.json</code> files) means <b>the NLL alone</b>. “Map loss” means the imitation. “Score loss” means the KL × T². The total is not recorded; it is recomputed.</p>
 </div>
 
 <h3 id="p9-arret">5. Why stop at epoch 5 while the loss was still going down</h3>
 <div class="lecture">
-<p><b>What was done.</b> The 3.37 M (stage A) was to run 10 epochs. It stopped at the 5<sup>th</sup>, on the rule “median, mean <b>and</b> P95 of the error on Moon_7 all under 1 m” (<code>distillation-trials/mcu-warg-fixed-grid/stops.json</code>). At that point, the NLL was still going down: 36.04 → 33.25 → 28.30 → 25.48 → 23.74. The epoch-by-epoch table is in <a href="#distillation-simple">chapter 2 bis</a>.</p>
+<p><b>What was done.</b> The 3.37 M (stage A) was to run 10 epochs. It stopped at the 5<sup>th</sup>, on the rule “median, mean <b>and</b> P95 of the error on Moon_7 all under 1 m” (<code>distillation-trials/mcu-warg-fixed-grid/stops.json</code>). At that point, the NLL was still going down: 36.04 → 33.25 → 28.30 → 25.48 → 23.74. The epoch-by-epoch table is in <a href="#distillation-simple">chapter 2a</a>.</p>
 <p><b>Why a falling loss is not enough.</b></p>
 <ul class="serre">
 <li>These are <b>training</b> losses, computed on the training pairs. <b>No validation loss is recorded</b> in these runs. A training loss almost always goes down, even when the model stops improving on images it has never seen.</li>
 <li><b>Measured counter-example, the 1 M over 12 epochs</b> (<code>Engaging · long-1m-1024-12ep</code>). The NLL goes down without stopping: 36.04 (epoch 1), 23.13 (epoch 4), 19.84 (epoch 12). But on Moon_7, the rate under 3 m is <b>100% at epoch 4</b>, then 82.7, 71.8, 96.8, 88.4, 94.4, 88.0 and 94.2%, and ends at <b>57.0% at epoch 12</b>. The P95 goes from 0.58 m to 82.0 m. Continuing as long as the loss went down would have given epoch 12, the worst after epoch 1.</li>
-<li>A large part of this gap comes from BatchNorm: it does not compute its statistics the same way in training and in evaluation (<a href="#q-instable">2 quater, Q5</a> and <a href="#batchnorm">the BatchNorm defect</a>).</li>
+<li>A large part of this gap comes from BatchNorm: it does not compute its statistics the same way in training and in evaluation (<a href="#q-instable">2c, Q5</a> and <a href="#batchnorm">the BatchNorm defect</a>).</li>
 </ul>
 <p><b>What we do not know.</b> Epochs 6 to 10 of the 3.37 M were not tested, and will not be (owner's decision, December 9). <b>Moon_8 per epoch was not measured</b> for these runs (A, B, B', C, D). Their <code>summary.json</code> files contain only Moon_7. The rule in <code>AGENTS.md</code> requires it for new runs. With a single seed, epoch 5 held up on Moon_8: 0.37 / 1.57 / 0.97 m (median / mean / P95) and 97.7% under 3 m, values from the poster table (<a href="#poster">chapter 1</a>, <code>recap.json</code>).</p>
 <p><b>Where the rule comes from.</b> Stopping on a validation set (<i>early stopping</i>) is standard practice in machine learning (other literature). It is not in the slides read from Lec09 and Lec10. The threshold “all under 1 m” was added during the campaign. <b>Its reason was not found.</b> What would have happened with a stop on the loss? The answer, computed on the existing runs, is in <a href="#q-arret">Q6</a>: the stop would have come too early, or an epoch with a P95 of 54 m would have been kept.</p>
@@ -1280,7 +1418,7 @@ Always with a single seed.</li>
 
 
 <section id="macs-pic">
-  <p class="eyebrow">2h · December 9, 2026</p>
+  <p class="eyebrow">2g · December 9, 2026</p>
   <h2>Why the MAC and activation-peak rows in the poster table</h2>
 <div class="verdict lecture">
 <p><b>In four sentences.</b></p>
@@ -1349,7 +1487,7 @@ Always with a single seed.</li>
 
 
 <section id="epoques-ofa">
-  <p class="eyebrow">2i · December 9, 2026</p>
+  <p class="eyebrow">2h · December 9, 2026</p>
   <h2>How many epochs for an OFA/TinyNAS supernetwork?</h2>
 <div class="verdict lecture">
 <p><b>In four sentences.</b></p>
@@ -1360,13 +1498,14 @@ Always with a single seed.</li>
 <li><b>It runs on Engaging</b> (one L40S GPU) since 9 December at 18:44, Eastern time. It had started on the laptop GPU at 18:08; it was moved because Engaging is faster (section 4). Its results will come later: this chapter will be completed.</li>
 </ol>
 </div>
+<p class="note">Link with MCUNet, TinyNAS and EfficientNet, and the full pipeline of the course: <a href="#reponses-mcunet">answers of the evening of December 9</a>, chapter 2b.</p>
 
 <h3>1. Epoch, batch, step: three words not to confuse</h3>
 <div class="lecture">
 <p>An <b>epoch</b> is one complete pass over all the training data. A <b>batch</b> (<i>mini-batch</i>) is the small group of examples processed at once. An <b>optimizer step</b> is one update of the weights, made after each batch. So steps per epoch = number of examples ÷ batch size.</p>
 <p>The number of epochs is not enough to compare two trainings. One ImageNet epoch is 1 281 167 images; one of ours is 8 919 image pairs. So we compare <b>steps</b> instead. That is not perfect either: OFA takes steps on batches of 2 048 images, we take them on batches of 8 pairs. One of their steps sees many more examples than one of ours.</p>
 </div>
-<h3 id="ofa-80-epoques">1 bis. The 80 epochs of the long run: one single training, in three stages</h3>
+<h3 id="ofa-80-epoques">1a. The 80 epochs of the long run: one single training, in three stages</h3>
 <div class="lecture">
 <p class="note">Added on the evening of 9 December 2026, in answer to a question: “0/20 epochs” in the comparator suggested 80 independent epochs.</p>
 <p>The 80 epochs are <b>not</b> 80 separate trainings. They are <b>one single training</b> that chains three stages. An epoch is always one pass over all the training pairs: 8 919 pairs during the super-network (the Moon_6 scene is set aside for the search), 10 020 during fine-tuning (Moon_6 is put back).</p>
@@ -1377,9 +1516,9 @@ At the end of each epoch, Moon_7 and Moon_8 are measured on <b>the largest sub-n
 <li><b>The search: it is not an epoch.</b> An evolutionary algorithm tries sub-networks that fit the memory and parameter budget: 16 candidates per generation, 8 generations, so at most 128 candidates. Each one is scored on 200 Moon_6 pairs, without retraining. The best one is kept.</li>
 <li><b>Fine-tuning: epochs 61 to 80</b>. The chosen sub-network is trained alone for 20 epochs. It is <b>the only final model</b>. Its best Moon_7 epoch is kept, and Moon_8 at that epoch is the test.</li>
 </ol>
-<p><b>Where the run stands.</b> The latest summary read has 21 epochs out of 80 (elastic kernel phase, epoch 3 of the phase). The values below are those of the largest sub-network: this is a <b>diagnostic</b>, not the TinyNAS result. The sub-network the search will keep is contained in this one, so it is at most as large; the real result will come from fine-tuning.</p>
+<p><b>Where the run stands.</b> The last summary read counts 26 epochs out of 80 (elastic kernel phase, epoch 8 of the phase). The values below are those of the largest sub-network: this is a <b>diagnostic</b>, not the TinyNAS result. The sub-network that the search will select is contained in this one, so it is at most as large; the real result will come from fine-tuning.</p>
 </div>
-<div class="defile tableau"><table><thead><tr><th class="g">Model</th><th class="g">Scene</th><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th></tr></thead><tbody><tr><td class="g">Teacher WARG 305 M</td><td class="g">Moon_7 (validation, 1 625 pairs)</td><td>0.19 m</td><td>0.34 m</td><td>0.40 m</td><td>99.8%</td><td>99.8%</td></tr><tr><td class="g">Long run, epoch 21: largest sub-network (<b>diagnostic</b>)</td><td class="g">Moon_7 (validation, 1 625 pairs)</td><td>0.23 m</td><td>0.39 m</td><td>0.55 m</td><td>99.8%</td><td>99.4%</td></tr><tr><td class="g">Teacher WARG 305 M</td><td class="g">Moon_8 (test, 1 346 pairs)</td><td>0.28 m</td><td>0.74 m</td><td>0.75 m</td><td>99.1%</td><td>97.3%</td></tr><tr><td class="g">Long run, epoch 21: largest sub-network (<b>diagnostic</b>)</td><td class="g">Moon_8 (test, 1 346 pairs)</td><td>0.31 m</td><td>1.87 m</td><td>0.98 m</td><td>96.2%</td><td>95.0%</td></tr></tbody></table></div>
+<div class="defile tableau"><table><thead><tr><th class="g">Model</th><th class="g">Scene</th><th>Median</th><th>Mean</th><th>P95</th><th>Under 3 m</th><th>≤ 1 m</th></tr></thead><tbody><tr><td class="g">Teacher WARG 305 M</td><td class="g">Moon_7 (validation, 1 625 pairs)</td><td>0.19 m</td><td>0.34 m</td><td>0.40 m</td><td>99.8%</td><td>99.8%</td></tr><tr><td class="g">Long run, epoch 26: largest sub-network (<b>diagnostic</b>)</td><td class="g">Moon_7 (validation, 1 625 pairs)</td><td>0.22 m</td><td>0.70 m</td><td>0.52 m</td><td>99.3%</td><td>99.2%</td></tr><tr><td class="g">Teacher WARG 305 M</td><td class="g">Moon_8 (test, 1 346 pairs)</td><td>0.28 m</td><td>0.74 m</td><td>0.75 m</td><td>99.1%</td><td>97.3%</td></tr><tr><td class="g">Long run, epoch 26: largest sub-network (<b>diagnostic</b>)</td><td class="g">Moon_8 (test, 1 346 pairs)</td><td>0.34 m</td><td>2.63 m</td><td>2.89 m</td><td>95.0%</td><td>92.3%</td></tr></tbody></table></div>
 <div class="lecture">
 <p><b>In the tracking comparator</b> (a local project page), the long run showed “0/20 epochs”: it only counted fine-tuning. Since the evening of 9 December, it counts all 80 epochs, numbered 1 to 80, with Moon_7 and Moon_8 at every epoch. The “best epoch” stays empty there until fine-tuning has started, since only fine-tuning yields the final model.</p>
 </div>
@@ -1441,7 +1580,7 @@ At the end of each epoch, Moon_7 and Moon_8 are measured on <b>the largest sub-n
 <p class="note">Written on December 9, 2026 by <code>history/add_epochs_channels_9dec.py</code>. OFA and MCUNet figures taken from the papers and the official code (§46 of the handover); slide titles checked in the PDFs. No computation launched for this chapter.</p>
 </section>
 <section id="canaux-dpt">
-  <p class="eyebrow">2j · December 9, 2026</p>
+  <p class="eyebrow">2i · December 9, 2026</p>
   <h2>More channels for the DPT?</h2>
 <div class="verdict lecture">
 <p><b>In four sentences.</b></p>
@@ -1456,12 +1595,12 @@ At the end of each epoch, Moon_7 and Moon_8 are measured on <b>the largest sub-n
 <h3>1. What already exists: two knobs</h3>
 <div class="lecture">
 <p>The first TinyNAS had a single width multiplier W for the whole network. The DPT therefore got 64 × W channels, shrunk as much as the encoder. We then separated two knobs (see <a href="#tinynas-2w">two-knob TinyNAS</a>): <code>W_enc</code> for the CNN and the tokens, <code>W_dpt</code> for the DPT (64 × W_dpt channels). Step 1 chose W_enc = 0.4 and W_dpt = 0.625, i.e. 40 DPT channels. With a single knob W = 0.4, the DPT would have had only 24 channels.</p>
-<p>Measured result: at the selected epoch, P95 of 26.64 m on Moon_7 and 32.96 m on Moon_8, against 0.52 m and 1.44 m for the hand-designed 1 M. With the same DPT width, the gap remains. So the number of DPT channels does not explain it alone. The long run (<a href="#epoques-ofa">2i</a>) uses this same two-knob space.</p>
+<p>Measured result: at the selected epoch, P95 of 26.64 m on Moon_7 and 32.96 m on Moon_8, against 0.52 m and 1.44 m for the hand-designed 1 M. With the same DPT width, the gap remains. So the number of DPT channels does not explain it alone. The long run (<a href="#epoques-ofa">2h</a>) uses this same two-knob space.</p>
 </div>
 
 <h3>2. Why 64 channels do not fit: the numbers</h3>
 <div class="lecture">
-<p>The <b>budget</b> is that of the hand-designed 1 M, measured by the same cost model: 1 005 150 parameters and a memory peak of 335 544 320 bytes (320 MiB, in FP32 as in the table of <a href="#tinynas-2w">two-knob TinyNAS</a>; not to be confused with the int8 MB of <a href="#macs-pic">2h</a>).</p>
+<p>The <b>budget</b> is that of the hand-designed 1 M, measured by the same cost model: 1 005 150 parameters and a memory peak of 335 544 320 bytes (320 MiB, in FP32 as in the table of <a href="#tinynas-2w">two-knob TinyNAS</a>; not to be confused with the int8 MB of <a href="#macs-pic">2g</a>).</p>
 <p>For each W_dpt, the table gives the <b>smallest possible network</b> of the space (W_enc = 0.4, 3×3 kernels, ×3 expansion, one block per unit). If it does not fit, no network of this family fits.</p>
 </div>
 <div class="defile tableau"><table><thead><tr><th>W_dpt</th><th>DPT channels</th><th>DPT parameters</th><th>Parameters of the smallest network</th><th>FP32 peak (MiB)</th><th>Fits in the budget?</th></tr></thead><tbody><tr><td>0.500</td><td>32</td><td>371 632</td><td>694 490</td><td>256</td><td>yes</td></tr><tr><td>0.625</td><td>40</td><td>557 820</td><td>880 806</td><td>320</td><td>yes</td></tr><tr><td>0.750</td><td>48</td><td>781 320</td><td>1 104 434</td><td>384</td><td>no</td></tr><tr style="font-weight:700"><td>1.000</td><td>64</td><td>1 340 256</td><td>1 663 626</td><td>512</td><td>no</td></tr></tbody></table></div>
@@ -2022,7 +2161,7 @@ index 5109fc3..4641975 100644
 
 
 <section id="parametres">
-  <p class="eyebrow">1 bis · Four settings that are easy to confuse</p>
+  <p class="eyebrow">1a · Four settings that are easy to confuse</p>
   <h2>Image resolution, search grid, head stride, BatchNorm</h2>
   <div class="lecture">
     <p>These four settings all carry numbers such as 64, 256 or 1 024, but they do not measure the same thing. <b>The resolution</b> counts pixels in the image. <b>The grid</b> counts candidate positions on the terrain, in meters. <b>The stride</b> says by how much the head shrinks the image to produce a descriptor map. <b>BatchNorm</b> is a layer of the network, unrelated to these sizes, but it is the one that caused the most problems.</p>
@@ -2948,7 +3087,7 @@ def occlude(image, generator, probability=.5):
 
 
 <section id="echecs">
-  <p class="eyebrow">8 bis · Honest list</p>
+  <p class="eyebrow">8a · Honest list</p>
   <h2>What was tried and did not work</h2>
   <p class="note">Moon_8 (test) unless stated. Every figure is in the <code>DATA</code> object or in the summary, with its file.</p>
   <div class="defile tableau">
@@ -3006,7 +3145,7 @@ def occlude(image, generator, probability=.5):
 
 
 <section id="quantif">
-  <p class="eyebrow">9 bis · Lectures 3-4 and 5-6, measured on December 1</p>
+  <p class="eyebrow">9a · Lectures 3-4 and 5-6, measured on December 1</p>
   <h2>Quantization and pruning: what we did and measured</h2>
   <div class="lecture">
     <p><b>In three lines.</b> The weights of the 1 M go to int8 with no measurable loss, and the actual int8 weight file weighs 1.13 MB instead of 4.13 MB. Weights and activations in int8 cost 4.5 points under 1 m on the full Moon_8 (96.2 → 91.7%). This loss comes almost entirely from a single block of 328 weights, the reliability head. Leaving it in floating point makes int8 free of measurable loss: 96.1% versus 96.2% for the 1 M, and this also holds for the 3.37 M and the 500 k. Pruning without retraining only holds up to 30% zeros.</p>
@@ -3260,9 +3399,9 @@ def quantize_affine(x, scale, zero, bits=8):
   <table>
     <thead><tr><th class="g">Technique</th><th class="g">Lecture</th><th class="g">Status</th></tr></thead>
     <tbody>
-      <tr><td class="g">Per-channel int8 quantization with calibration, BatchNorm folding</td><td class="g">5-6</td><td class="g">done in simulation after training (<a href="#quantif">section 9 bis</a>): 8-bit weights without loss; 8-bit weights + activations −4.5 points under 1 m. No real int8 engine</td></tr>
-      <tr><td class="g">Pruning (magnitude criterion, per-layer sensitivity; Wanda, Sun et al., ICLR 2024, outside the course)</td><td class="g">3-4</td><td class="g">done without retraining (<a href="#quantif">section 9 bis</a>): 30% zeros −1 point, 50% −40 points; fine-tuning after pruning: see that section</td></tr>
-      <tr><td class="g">Architecture search (NAS, Once-for-All, TinyNAS)</td><td class="g">7-8, 10</td><td class="g">not done: the <code>ARCHITECTURES</code> table (<span class="loc">chercher_mcu_warg.py:46-53</span>) was filled in by hand</td></tr>
+      <tr><td class="g">Per-channel int8 quantization with calibration, BatchNorm folding</td><td class="g">5-6</td><td class="g">done in simulation after training (<a href="#quantif">section 9a</a>): 8-bit weights without loss; 8-bit weights + activations −4.5 points under 1 m. Actual int8 engine: measured afterwards with ONNX Runtime on CPU (<a href="#fp32-int8">section 5</a>)</td></tr>
+      <tr><td class="g">Pruning (magnitude criterion, per-layer sensitivity; Wanda, Sun et al., ICLR 2024, outside the course)</td><td class="g">3-4</td><td class="g">done without retraining (<a href="#quantif">section 9a</a>): 30% zeros −1 point, 50% −40 points; fine-tuning after pruning: see that section</td></tr>
+      <tr><td class="g">Architecture search (NAS, Once-for-All, TinyNAS)</td><td class="g">7-8, 10</td><td class="g"><b>in progress</b> (corrected on December 10): for the hand-designed students, the <code>ARCHITECTURES</code> table (<span class="loc">chercher_mcu_warg.py:46-53</span>) was filled in by hand; TinyNAS has been done separately since December 9 (step 1 computed, short runs finished, runs A and B in progress: chapters <a href="#tinynas-etape1">2d</a> and <a href="#epoques-ofa">2h</a>)</td></tr>
       <tr><td class="g">Tiled computation of the head, in-place convolution, compiled runtime (TinyEngine)</td><td class="g">10-11</td><td class="g">not done; needed for a microcontroller</td></tr>
       <tr><td class="g">NetAug for small models</td><td class="g">9</td><td class="g">not done</td></tr>
     </tbody>
@@ -3280,8 +3419,8 @@ def quantize_affine(x, scale, zero, bits=8):
   <div class="lecture">
     <ul class="serre">
       <li><b>Measurements made since December 1<sup>st</sup></b> (summary): lighting and masks on Moon_8 for the 3.37 M fine-tuned with lighting only and for the 1 M with mask; Moon_8 of the fine-tuned 9.9 M (96.6% under 3 m) and of the 758 k fine-tuned with mask (97.1%). <b>Not found:</b> the long fine-tunings of the night of December 1<sup>st</sup> only have their Moon_7 <code>summary.json</code> (<code>finetune-1m-1024-mask-10ep</code>, <code>finetune-3m37-1024-mask-10ep</code>), with no Moon_8 <code>test.json</code>; second seed, learning rate 1e-5 and 500 k with mask: folder not found.</li>
-      <li><b>Actual int8 quantization</b> (lectures 5-6): done with ONNX Runtime on CPU, reliability head in floating point (<a href="#fp32-int8">section “FP32 and int8”</a>, <code>reports/int8-real.md</code>): int8 ONNX files of 1.08 to 3.71 MB, but no speed-up of the full pair. Quantization-aware training (4-bit QAT) was also tried (<code>reports/quantization-pruning.md</code>, section E; <a href="#quantif">section 9 bis</a>). <b>Remaining:</b> TFLite or ExecuTorch, and latency on a Raspberry Pi (not measured).</li>
-      <li><b>Pruning followed by fine-tuning</b> (lectures 3-4). Without fine-tuning, it is measured: Wanda does not beat magnitude, and 50% zeros cost 40 points (<a href="#quantif">section 9 bis</a>). A long fine-tuning with a non-uniform per-layer rate, chosen on Moon_7, remains to be done.</li>
+      <li><b>Actual int8 quantization</b> (lectures 5-6): done with ONNX Runtime on CPU, reliability head in floating point (<a href="#fp32-int8">section “FP32 and int8”</a>, <code>reports/int8-real.md</code>): int8 ONNX files of 1.08 to 3.71 MB, but no speed-up of the full pair. Quantization-aware training (4-bit QAT) was also tried (<code>reports/quantization-pruning.md</code>, section E; <a href="#quantif">section 9a</a>). <b>Remaining:</b> TFLite or ExecuTorch, and latency on a Raspberry Pi (not measured).</li>
+      <li><b>Pruning followed by fine-tuning</b> (lectures 3-4). Without fine-tuning, it is measured: Wanda does not beat magnitude, and 50% zeros cost 40 points (<a href="#quantif">section 9a</a>). A long fine-tuning with a non-uniform per-layer rate, chosen on Moon_7, remains to be done.</li>
       <li><b>Precomputing the satellite map.</b> Half of the MACs concern the map. If the 36 maps are known before the mission, their descriptors can be computed once on the ground: 26.8 GMACs instead of 53.6 for the 1 M. The “map known in advance” assumption is not verified.</li>
       <li><b>Raspberry Pi.</b> A test package exists (branch <code>raspberry-pi-benchmark</code> of the TinyMoon repository). <b>No result on a Raspberry Pi or any other ARM board to date.</b></li>
     </ul>
@@ -3290,7 +3429,7 @@ def quantize_affine(x, scale, zero, bits=8):
 
 
 <section id="s758">
-  <p class="eyebrow">11 bis · The selected model</p>
+  <p class="eyebrow">11a · The selected model</p>
   <h2>The 758 k + mask: steps, problems, solutions, before / after</h2>
   <div class="lecture">
     <p>Large-format figures and explanations for the oral exam: dossier-758k/figures.html. Figures read from <code>distillation-trials/recap.json</code> (Moon_8, 1 346 pairs: median / mean / P95 in m, % under 3 m, % under 1 m).</p>
@@ -3332,7 +3471,7 @@ def quantize_affine(x, scale, zero, bits=8):
       <li>The figures marked in the source code with <code>data-n</code> are recomputed from the <code>DATA</code> object at load time; the other figures in the text are copies made on December 1<sup>st</sup>, to be corrected by hand if a JSON changes. The “All models” section is the only one regenerated automatically.</li>
       <li>The GPU of the published 3.37 M (the laptop's RTX 5090) comes from <code>HANDOVER.md</code>: its <code>summary.json</code> does not name it.</li>
       <li>The resolution of the LRO orbital images (0.5 to 2 m per pixel) comes from an agent's summary, not from a file.</li>
-      <li>The int8 quantization of section 9 bis is simulated; a real ONNX Runtime int8 export was measured afterwards (file size, accuracy on 200 pairs, CPU latency: section “FP32 and int8”). The “int8” working memories of a microcontroller remain computed.</li>
+      <li>The int8 quantization of section 9a is simulated; a real ONNX Runtime int8 export was measured afterwards (file size, accuracy on 200 pairs, CPU latency: section “FP32 and int8”). The “int8” working memories of a microcontroller remain computed.</li>
       <li>Any execution on ARM (Raspberry Pi, Jetson) and any latency off the laptop.</li>
       <li>An int8 engine on ARM (Raspberry Pi) or on a microcontroller: its accuracy and its latency. On an x86 CPU, the accuracy (200 Moon_8 pairs) and the latency of the int8 ONNX are measured.</li>
       <li>Corrected on December 9: the resources of the 3.37 M fine-tuned with mask are measured (<code>profile.json</code>, <code>profile-cpu.json</code> in its folder), see the model card in the appendix.</li>
